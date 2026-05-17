@@ -1,0 +1,103 @@
+import { prismaClient } from '../../prisma/prisma'
+import { LoginInput, RefreshTokenInput, RegisterInput } from '../dtos/input/auth.input'
+import { comparePassword, hashPassword } from '../utils/hash'
+import { signJwt, signRefreshJwt, verifyRefreshJwt } from '../utils/jwt'
+import crypto from 'node:crypto'
+import { AuthOutput } from '../dtos/output/auth.output'
+
+const ACCESS_TOKEN_EXPIRES = '15m'
+const REFRESH_TOKEN_EXPIRES = '7d'
+
+export class AuthService {
+  async register(data: RegisterInput): Promise<AuthOutput> {
+    const existingUser = await prismaClient.user.findUnique({
+      where: { email: data.email },
+    })
+    if (existingUser) throw new Error('Email already registered')
+
+    const password = await hashPassword(data.password)
+
+    const user = await prismaClient.user.create({
+      data: {
+        name: data.name,
+        email: data.email,
+        password,
+      },
+    })
+
+    return this.generateTokens(user.id, user.email)
+  }
+
+  async login(data: LoginInput): Promise<AuthOutput> {
+    const user = await prismaClient.user.findUnique({
+      where: { email: data.email },
+    })
+    if (!user) throw new Error('Invalid credentials')
+
+    const isValid = await comparePassword(data.password, user.password)
+    if (!isValid) throw new Error('Invalid credentials')
+
+    return this.generateTokens(user.id, user.email)
+  }
+
+  async refresh(data: RefreshTokenInput): Promise<AuthOutput> {
+    const payload = verifyRefreshJwt(data.refreshToken)
+    const stored = await prismaClient.refreshToken.findUnique({
+      where: { token: data.refreshToken },
+      include: { user: true },
+    })
+    if (!stored || stored.revokedAt) throw new Error('Invalid refresh token')
+    if (stored.expiresAt < new Date()) throw new Error('Refresh token expired')
+    if (stored.id !== payload.tokenId) throw new Error('Invalid refresh token')
+
+    await prismaClient.refreshToken.update({
+      where: { token: data.refreshToken },
+      data: { revokedAt: new Date() },
+    })
+
+    return this.generateTokens(payload.id, payload.email)
+  }
+
+  async logout(data: RefreshTokenInput): Promise<boolean> {
+    const stored = await prismaClient.refreshToken.findUnique({
+      where: { token: data.refreshToken },
+    })
+    if (!stored) return true
+
+    await prismaClient.refreshToken.update({
+      where: { token: data.refreshToken },
+      data: { revokedAt: new Date() },
+    })
+
+    return true
+  }
+
+  private async generateTokens(userId: string, email: string): Promise<AuthOutput> {
+    const token = signJwt({ id: userId, email }, ACCESS_TOKEN_EXPIRES)
+
+    const expiresAt = new Date()
+    expiresAt.setDate(expiresAt.getDate() + 7)
+
+    const refreshId = crypto.randomUUID()
+    const refreshToken = signRefreshJwt(
+      { id: userId, email, tokenId: refreshId },
+      REFRESH_TOKEN_EXPIRES
+    )
+
+    const stored = await prismaClient.refreshToken.create({
+      data: {
+        id: refreshId,
+        token: refreshToken,
+        userId,
+        expiresAt,
+      },
+      include: { user: true },
+    })
+
+    return {
+      token,
+      refreshToken,
+      user: stored.user,
+    }
+  }
+}
