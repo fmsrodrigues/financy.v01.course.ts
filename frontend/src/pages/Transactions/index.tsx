@@ -201,8 +201,8 @@ export function Transactions() {
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6 text-white">
-              <img src={plusIcon} alt="" className="h-5 w-5" />
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6 text-white font-medium">
+              <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
               Nova transação
             </Button>
           </DialogTrigger>
@@ -452,10 +452,10 @@ export function Transactions() {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 group"
+                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors"
                       onClick={() => row.id && handleDelete(row.id)}
                     >
-                      <img src={trashIcon} alt="" className="h-4 w-4 transition-colors group-hover:filter group-hover:invert-[25%] group-hover:sepia-[95%] group-hover:saturate-[5000%] group-hover:hue-rotate-[345deg] filter-[invert(27%)_sepia(91%)_saturate(5801%)_hue-rotate(346deg)_brightness(104%)_contrast(97%)]" />
+                      <img src={trashIcon} alt="" className="h-4 w-4 filter-red" />
                     </Button>
                     <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
                       <DialogTrigger asChild>

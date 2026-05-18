@@ -11,10 +11,16 @@ export function TypeChip({ type, icon }: TypeChipProps) {
     <span
       className={cn(
         "inline-flex items-center gap-2 text-sm font-medium",
-        isIncome ? "text-[hsl(var(--green-dark))]" : "text-[hsl(var(--red-dark))]"
+        isIncome ? "text-green-dark" : "text-red-dark"
       )}
     >
-      {icon && <img src={icon} alt="" className="h-4 w-4" />}
+      {icon && (
+        <img 
+          src={icon} 
+          alt="" 
+          className={cn("h-4 w-4", isIncome ? "filter-green" : "filter-red")} 
+        />
+      )}
       {type}
     </span>
   )

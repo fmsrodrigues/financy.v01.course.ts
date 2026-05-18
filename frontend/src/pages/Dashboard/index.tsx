@@ -131,18 +131,21 @@ export function Dashboard() {
         minimumFractionDigits: 2,
       }),
       iconBg: "bg-purple-light",
+      iconFilter: "filter-purple",
     },
     {
       icon: incomeIcon,
       label: "Receitas do mês",
       value: "R$ " + totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
       iconBg: "bg-green-light",
+      iconFilter: "filter-green",
     },
     {
       icon: expenseIcon,
       label: "Despesas do mês",
       value: "R$ " + totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
       iconBg: "bg-red-light",
+      iconFilter: "filter-red",
     },
   ]
 
@@ -167,7 +170,7 @@ export function Dashboard() {
             <CardContent className="flex flex-col gap-4 p-[25px]">
               <div className="flex items-center gap-3">
                 <div className={cn("flex h-8 w-8 items-center justify-center rounded-full", card.iconBg)}>
-                  <img src={card.icon} alt="" className="h-5 w-5" />
+                  <img src={card.icon} alt="" className={cn("h-5 w-5", card.iconFilter)} />
                 </div>
                 <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
@@ -213,7 +216,7 @@ export function Dashboard() {
                     <img 
                       src={item.amount.startsWith('+') ? incomeIcon : expenseIcon} 
                       alt="" 
-                      className={cn("h-4 w-4", item.amount.startsWith('+') ? "text-green-base" : "text-red-base")} 
+                      className={cn("h-4 w-4", item.amount.startsWith('+') ? "filter-green" : "filter-red")} 
                     />
                   </div>
                 </div>
@@ -227,8 +230,8 @@ export function Dashboard() {
             <div className="flex items-center justify-center border-t border-gray-200 py-5">
               <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="ghost" className="gap-1 text-sm font-medium text-[#1f6f43] hover:bg-green-light/50">
-                    <img src={plusIcon} alt="" className="h-5 w-5" />
+                  <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white rounded-lg h-10 px-6 text-sm font-medium">
+                    <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
                     Nova transação
                   </Button>
                 </DialogTrigger>

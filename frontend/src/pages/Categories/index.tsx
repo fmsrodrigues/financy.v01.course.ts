@@ -221,8 +221,8 @@ export function Categories() {
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg font-medium">
-              <img src={plusIcon} alt="" className="h-5 w-5" />
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg font-medium text-white">
+              <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
               Nova categoria
             </Button>
           </DialogTrigger>
@@ -301,10 +301,10 @@ export function Categories() {
                   Cancelar
                 </Button>
                 <Button 
-                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium" 
+                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium text-white" 
                   onClick={form.handleSubmit(handleCreateCategory)}
                 >
-                  Criar Categoria
+                  Salvar
                 </Button>
               </div>
             </div>
@@ -393,7 +393,7 @@ export function Categories() {
                                 )}
                                 onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
                               >
-                                <img src={item.icon} alt="" className="h-5 w-5" />
+                                <img src={item.icon} alt="" className="h-4 w-4" />
                               </button>
                             ))}
                           </div>
@@ -433,7 +433,7 @@ export function Categories() {
                             Cancelar
                           </Button>
                           <Button 
-                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium" 
+                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium text-white" 
                             onClick={editForm.handleSubmit(handleUpdateCategory)}
                           >
                             Salvar Alterações
@@ -445,10 +445,10 @@ export function Categories() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors"
+                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors group"
                     onClick={() => category.id && handleDeleteCategory(category.id)}
                   >
-                    <img src={trashIcon} alt="" className="h-4 w-4" />
+                    <img src={trashIcon} alt="" className="h-4 w-4 filter-red" />
                   </Button>
                 </div>
               </div>
