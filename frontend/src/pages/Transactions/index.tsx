@@ -41,6 +41,7 @@ import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } f
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { format } from "date-fns"
+import { cn } from "@/lib/utils"
 
 const iconMap: Record<string, string> = {
   utensils: utensilsIcon,
@@ -119,22 +120,23 @@ export function Transactions() {
   const handleDelete = async (id: string) => {
     try {
       await deleteTransaction({ variables: { id } })
-      toast.success("Transacao removida")
+      toast.success("Transação removida")
     } catch (error) {
-      toast.error("Falha ao remover transacao")
+      toast.error("Falha ao remover transação")
     }
   }
 
   const tableRows =
     data?.listTransactions?.map((item: any) => ({
       id: item.id,
-      title: item.description || "Transacao",
+      title: item.description || "Transação",
       date: new Date(item.date).toLocaleDateString("pt-BR"),
       category: item.category?.name || "Sem categoria",
-      categoryColor: item.category?.color ?? "bg-[hsl(var(--gray-200))] text-[hsl(var(--gray-600))]",
+      categoryColor: item.category?.color ?? "gray",
       type: item.type === "INCOME" ? ("Entrada" as const) : ("Saida" as const),
-      amount: `${item.type === "INCOME" ? "+" : "-"} R$ ${Number(item.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      amount: \`\${item.type === "INCOME" ? "+" : "-"} R$ \${Number(item.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\`,
       icon: item.category?.icon ?? "tag",
+      iconColor: item.category?.color ?? "green",
       categoryId: item.category?.id,
     })) ?? []
 
@@ -151,7 +153,7 @@ export function Transactions() {
     if (!editId) return
     const parsedDate = parseDateInput(values.date)
     if (!parsedDate) {
-      toast.error("Data invalida")
+      toast.error("Data inválida")
       return
     }
     try {
@@ -167,18 +169,18 @@ export function Transactions() {
           },
         },
       })
-      toast.success("Transacao atualizada")
+      toast.success("Transação atualizada")
       setEditId(null)
       editForm.reset()
     } catch {
-      toast.error("Falha ao atualizar transacao")
+      toast.error("Falha ao atualizar transação")
     }
   }
 
   const handleCreateTransaction = async (values: z.infer<typeof transactionSchema>) => {
     const parsedDate = parseDateInput(values.date)
     if (!parsedDate) {
-      toast.error("Data invalida")
+      toast.error("Data inválida")
       return
     }
     try {
@@ -193,41 +195,38 @@ export function Transactions() {
           },
         },
       })
-      toast.success("Transacao criada")
+      toast.success("Transação criada")
       createForm.reset()
     } catch {
-      console.error("[Create transaction failed]", {
-        values,
-      })
-      toast.error("Falha ao criar transacao")
+      toast.error("Falha ao criar transação")
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Transacoes</h1>
+          <h1 className="text-[28px] font-bold text-gray-800">Transações</h1>
           <p className="text-sm text-gray-500">
-            Gerencie todas as suas transacoes financeiras
+            Gerencie todas as suas transações financeiras
           </p>
         </div>
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="gap-2">
-              <img src={plusIcon} alt="" className="h-4 w-4" />
-              Nova transacao
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6">
+              <img src={plusIcon} alt="" className="h-5 w-5" />
+              Nova transação
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-xl">
             <DialogHeader>
-              <DialogTitle>Nova transacao</DialogTitle>
-              <DialogDescription>Preencha os detalhes da transacao.</DialogDescription>
+              <DialogTitle>Nova transação</DialogTitle>
+              <DialogDescription>Preencha os detalhes da transação.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Descricao</Label>
-                <Input {...createForm.register("description")} />
+                <Label>Descrição</Label>
+                <Input {...createForm.register("description")} placeholder="Ex. Pagamento de Salário" />
                 {createForm.formState.errors.description && (
                   <p className="text-xs text-red-500">{createForm.formState.errors.description.message}</p>
                 )}
@@ -241,6 +240,7 @@ export function Transactions() {
                       <div className="relative">
                         <Input
                           value={createForm.watch("date")}
+                          placeholder="DD/MM/AA"
                           onChange={(event) =>
                             createForm.setValue("date", formatDateInput(event.target.value), {
                               shouldValidate: true,
@@ -273,6 +273,7 @@ export function Transactions() {
                 <div className="space-y-2">
                   <Label>Valor</Label>
                   <Input
+                    placeholder="0,00"
                     value={createForm.watch("amount")}
                     onChange={(event) =>
                       createForm.setValue("amount", formatCurrencyInput(event.target.value), {
@@ -322,49 +323,49 @@ export function Transactions() {
                 </TabsList>
               </Tabs>
 
-              <Button className="w-full" onClick={createForm.handleSubmit(handleCreateTransaction)}>
-                Criar Transacao
+              <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={createForm.handleSubmit(handleCreateTransaction)}>
+                Criar Transação
               </Button>
             </div>
           </DialogContent>
         </Dialog>
       </div>
 
-      <Card className="border-gray-200">
+      <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
           <CardContent className="grid grid-cols-1 gap-4 p-6 md:grid-cols-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Buscar</label>
+              <label className="text-sm font-semibold text-gray-700">Buscar</label>
               <div className="relative">
               <img
                 src={searchIcon}
                 alt=""
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60"
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 opacity-60"
               />
                 <Input
-                  placeholder="Buscar por descricao"
-                  className="pl-9"
+                  placeholder="Buscar por descrição"
+                  className="pl-10 h-11 border-gray-200"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Tipo</label>
+              <label className="text-sm font-semibold text-gray-700">Tipo</label>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Todos" />
                   </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   <SelectItem value="income">Entrada</SelectItem>
-                  <SelectItem value="expense">Saida</SelectItem>
+                  <SelectItem value="expense">Saída</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Categoria</label>
+              <label className="text-sm font-semibold text-gray-700">Categoria</label>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Todas" />
                   </SelectTrigger>
                 <SelectContent>
@@ -378,10 +379,10 @@ export function Transactions() {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Periodo</label>
+              <label className="text-sm font-semibold text-gray-700">Período</label>
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Periodo" />
+                  <SelectTrigger className="h-11 border-gray-200">
+                    <SelectValue placeholder="Período" />
                   </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">Todos</SelectItem>
@@ -412,28 +413,28 @@ export function Transactions() {
           </CardContent>
       </Card>
 
-      <Card className="border-gray-200">
-        <CardHeader className="pb-2">
-          <div className="grid grid-cols-6 gap-4 text-xs uppercase tracking-wide text-gray-400">
-            <span className="col-span-2">Descricao</span>
+      <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
+        <CardHeader className="pb-4 px-6 pt-6 border-b border-gray-200">
+          <div className="grid grid-cols-6 gap-4 text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
+            <span className="col-span-2">Descrição</span>
             <span>Data</span>
             <span>Categoria</span>
             <span>Tipo</span>
             <span className="text-right">Valor</span>
           </div>
         </CardHeader>
-        <CardContent className="px-0">
-          <div className="divide-y divide-gray-100">
+        <CardContent className="p-0">
+          <div className="divide-y divide-gray-200">
             {tableRows.map((row: any) => (
                 <div
-                  key={row.id ?? row.title}
-                  className="grid grid-cols-6 items-center gap-4 px-6 py-4 text-sm"
+                  key={row.id}
+                  className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20 text-[14px]"
                 >
                   <div className="col-span-2 flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
-                      <img src={iconMap[row.icon] ?? marketIcon} alt="" className="h-5 w-5" />
+                    <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", \`bg-\${row.iconColor}-light\`)}>
+                      <img src={iconMap[row.icon] ?? marketIcon} alt="" className="h-4 w-4" />
                     </div>
-                  <span className="font-medium text-gray-900">{row.title}</span>
+                  <span className="font-medium text-gray-800">{row.title}</span>
                 </div>
                 <span className="text-gray-500">{row.date}</span>
                 <TagPill label={row.category} color={row.categoryColor} />
@@ -441,23 +442,23 @@ export function Transactions() {
                   type={row.type}
                   icon={row.type === "Entrada" ? incomeIcon : expenseIcon}
                 />
-                <div className="flex items-center justify-end gap-4">
-                  <span className="font-semibold text-gray-900">{row.amount}</span>
+                <div className="flex items-center justify-end gap-6">
+                  <span className="font-semibold text-gray-800">{row.amount}</span>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9"
+                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200"
                       onClick={() => row.id && handleDelete(row.id)}
                     >
                       <img src={trashIcon} alt="" className="h-4 w-4" />
                     </Button>
-                    <Dialog open={Boolean(editId)} onOpenChange={(open) => !open && setEditId(null)}>
+                    <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
                       <DialogTrigger asChild>
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-9 w-9"
+                          className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200"
                           onClick={() => openEdit(row)}
                         >
                           <img src={editIcon} alt="" className="h-4 w-4" />
@@ -465,8 +466,8 @@ export function Transactions() {
                       </DialogTrigger>
                       <DialogContent className="max-w-xl">
                         <DialogHeader>
-                          <DialogTitle>Editar transacao</DialogTitle>
-                          <DialogDescription>Atualize os dados da transacao</DialogDescription>
+                          <DialogTitle>Editar transação</DialogTitle>
+                          <DialogDescription>Atualize os dados da transação</DialogDescription>
                         </DialogHeader>
                         <Tabs
                           value={editForm.watch("type")}
@@ -486,7 +487,7 @@ export function Transactions() {
                         </Tabs>
                         <div className="space-y-4">
                           <div className="space-y-2">
-                            <Label>Descricao</Label>
+                            <Label>Descrição</Label>
                             <Input {...editForm.register("description")} />
                             {editForm.formState.errors.description && (
                               <p className="text-xs text-red-500">{editForm.formState.errors.description.message}</p>
@@ -540,7 +541,10 @@ export function Transactions() {
                           </div>
                           <div className="space-y-2">
                             <Label>Categoria</Label>
-                            <Select onValueChange={(value) => editForm.setValue("categoryId", value)}>
+                            <Select 
+                              value={editForm.watch("categoryId")}
+                              onValueChange={(value) => editForm.setValue("categoryId", value)}
+                            >
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecione" />
                               </SelectTrigger>
@@ -556,8 +560,8 @@ export function Transactions() {
                               <p className="text-xs text-red-500">{editForm.formState.errors.categoryId.message}</p>
                             )}
                           </div>
-                          <Button className="w-full" onClick={editForm.handleSubmit(handleUpdate)}>
-                            Salvar
+                          <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={editForm.handleSubmit(handleUpdate)}>
+                            Salvar Alterações
                           </Button>
                         </div>
                       </DialogContent>
@@ -568,12 +572,12 @@ export function Transactions() {
             ))}
             {tableRows.length === 0 && (
               <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
-                Nenhuma transacao cadastrada
+                Nenhuma transação cadastrada
               </div>
             )}
           </div>
         </CardContent>
-        <div className="flex items-center justify-between px-6 py-4 text-sm text-gray-500">
+        <div className="flex items-center justify-between px-6 py-5 border-t border-gray-200 text-sm text-gray-500">
           <span>{tableRows.length} resultados</span>
         </div>
       </Card>

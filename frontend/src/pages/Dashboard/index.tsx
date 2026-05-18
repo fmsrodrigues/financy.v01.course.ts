@@ -7,6 +7,7 @@ import plusIcon from "@/assets/plus.svg"
 import calendarIcon from "@/assets/chevron-down.svg"
 import incomeIcon from "@/assets/circle-arrow-up.svg"
 import expenseIcon from "@/assets/circle-arrow-down.svg"
+import chevronRightIcon from "@/assets/chevron-right.svg"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TagPill } from "@/components/TagPill"
@@ -32,6 +33,7 @@ import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } f
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { format } from "date-fns"
+import { Link } from "react-router-dom"
 
 const iconMap: Record<string, string> = {
   utensils: utensilsIcon,
@@ -65,7 +67,7 @@ export function Dashboard() {
   const handleCreateTransaction = async (values: z.infer<typeof transactionSchema>) => {
     const parsedDate = parseDateInput(values.date)
     if (!parsedDate) {
-      toast.error("Data invalida")
+      toast.error("Data inválida")
       return
     }
     try {
@@ -80,7 +82,7 @@ export function Dashboard() {
           },
         },
       })
-      toast.success("Transacao criada com sucesso")
+      toast.success("Transação criada com sucesso")
       form.reset({
         description: "",
         date: "",
@@ -89,21 +91,22 @@ export function Dashboard() {
         type: "expense",
       })
     } catch (error) {
-      toast.error("Falha ao criar transacao")
+      toast.error("Falha ao criar transação")
     }
   }
 
   const transactions = transactionsData?.listTransactions ?? []
   const recentTransactions = transactions.slice(0, 5).map((item: any) => ({
     id: item.id,
-    title: item.description || "Transacao",
+    title: item.description || "Transação",
     date: new Date(item.date).toLocaleDateString("pt-BR"),
     tag: item.category?.name || "Sem categoria",
-    tagColor: item.category?.color ?? "bg-[hsl(var(--gray-200))] text-[hsl(var(--gray-600))]",
+    tagColor: item.category?.color ?? "gray",
     amount: `${item.type === "INCOME" ? "+" : "-"} R$ ${Number(item.amount).toLocaleString("pt-BR", {
       minimumFractionDigits: 2,
     })}`,
     icon: iconMap[item.category?.icon ?? "tag"] ?? piggyIcon,
+    iconColor: item.category?.color ?? "green",
   }))
 
   const totals = transactions.reduce(
@@ -125,12 +128,12 @@ export function Dashboard() {
     },
     {
       icon: incomeIcon,
-      label: "Receitas do mes",
+      label: "Receitas do mês",
       value: `R$ ${totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
     },
     {
       icon: expenseIcon,
-      label: "Despesas do mes",
+      label: "Despesas do mês",
       value: `R$ ${totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
     },
   ]
@@ -146,24 +149,22 @@ export function Dashboard() {
         total: `R$ ${total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
       }
     }
-  )
+  ).sort((a: any, b: any) => b.items.localeCompare(a.items)).slice(0, 5)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {summaryCards.map((card) => (
-          <Card key={card.label} className="border-gray-200">
-            <CardContent className="flex items-center gap-4 p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
+          <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
+            <CardContent className="flex flex-col gap-4 p-[25px]">
+              <div className="flex items-center gap-3">
                 <img src={card.icon} alt="" className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs uppercase tracking-wide text-gray-500">
+                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
-                <div className="text-2xl font-semibold text-gray-900">
-                  {card.value}
-                </div>
+              </div>
+              <div className="text-[28px] font-bold text-gray-800">
+                {card.value}
               </div>
             </CardContent>
           </Card>
@@ -171,45 +172,55 @@ export function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card className="border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="text-sm font-semibold text-gray-700">Transacoes recentes</div>
-            <button className="text-sm text-primary">Ver todas</button>
+        <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-gray-200 px-6 py-5">
+            <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Transações recentes</div>
+            <Link to="/transactions" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
+              Ver todas
+              <img src={chevronRightIcon} alt="" className="h-4 w-4" />
+            </Link>
           </CardHeader>
-          <CardContent className="px-0">
-            <div className="divide-y divide-gray-100">
+          <CardContent className="p-0">
+            <div className="divide-y divide-gray-200">
               {recentTransactions.map((item: any) => (
-                <div key={item.title} className="flex items-center gap-4 px-6 py-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
-                    <img src={item.icon} alt="" className="h-5 w-5" />
+                <div key={item.id} className="flex items-center gap-4 px-6 py-5 h-20">
+                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", \`bg-\${item.iconColor}-light\`)}>
+                    <img src={item.icon} alt="" className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium text-gray-900">{item.title}</div>
+                    <div className="font-medium text-gray-800">{item.title}</div>
                     <div className="text-sm text-gray-500">{item.date}</div>
                   </div>
                   <TagPill label={item.tag} color={item.tagColor} />
-                  <div className="text-sm font-semibold text-gray-900">
-                    {item.amount}
+                  <div className="flex items-center gap-2">
+                    <div className="text-sm font-semibold text-gray-800">
+                      {item.amount}
+                    </div>
+                    <img 
+                      src={item.amount.startsWith('+') ? incomeIcon : expenseIcon} 
+                      alt="" 
+                      className="h-4 w-4" 
+                    />
                   </div>
                 </div>
               ))}
               {recentTransactions.length === 0 && (
                 <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
-                  Nenhuma transacao cadastrada
+                  Nenhuma transação cadastrada
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-center border-t border-gray-100 py-4">
+            <div className="flex items-center justify-center border-t border-gray-200 py-5">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="ghost" className="gap-2 text-primary">
-                    <img src={plusIcon} alt="" className="h-4 w-4" />
-                    Nova transacao
+                  <Button variant="ghost" className="gap-1 text-sm font-medium text-[#1f6f43] hover:bg-green-light/50">
+                    <img src={plusIcon} alt="" className="h-5 w-5" />
+                    Nova transação
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-xl">
                   <DialogHeader>
-                    <DialogTitle>Nova transacao</DialogTitle>
+                    <DialogTitle>Nova transação</DialogTitle>
                     <DialogDescription>
                       Registre sua despesa ou receita
                     </DialogDescription>
@@ -232,10 +243,10 @@ export function Dashboard() {
                   </Tabs>
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="description">Descricao</Label>
+                      <Label htmlFor="description">Descrição</Label>
                       <Input
                         id="description"
-                        placeholder="Ex. Almoco no restaurante"
+                        placeholder="Ex. Almoço no restaurante"
                         {...form.register("description")}
                       />
                       {form.formState.errors.description && (
@@ -329,17 +340,20 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="text-sm font-semibold text-gray-700">Categorias</div>
-            <button className="text-sm text-primary">Gerenciar</button>
+        <Card className="border-gray-200 rounded-[12px] overflow-clip h-fit">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-gray-200 px-6 py-5">
+            <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Categorias</div>
+            <Link to="/categories" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
+              Gerenciar
+              <img src={chevronRightIcon} alt="" className="h-4 w-4" />
+            </Link>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="p-6 space-y-5">
             {categorySummary.map((category: any) => (
-              <div key={category.label} className="flex items-center gap-3">
+              <div key={category.label} className="flex items-center gap-1">
                 <TagPill label={category.label} color={category.color} />
-                <span className="text-sm text-gray-500">{category.items}</span>
-                <span className="ml-auto text-sm font-semibold text-gray-900">
+                <span className="flex-1 text-right text-sm text-gray-500">{category.items}</span>
+                <span className="w-[88px] text-right text-sm font-semibold text-gray-800">
                   {category.total}
                 </span>
               </div>
@@ -354,4 +368,8 @@ export function Dashboard() {
       </div>
     </div>
   )
+}
+
+function cn(...inputs: any[]) {
+  return inputs.filter(Boolean).join(" ")
 }

@@ -52,12 +52,51 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))'
         },
-        chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))'
+        brand: {
+          base: 'hsl(var(--brand-base))',
+        },
+        gray: {
+          100: 'hsl(var(--gray-100))',
+          200: 'hsl(var(--gray-200))',
+          300: 'hsl(var(--gray-300))',
+          400: 'hsl(var(--gray-400))',
+          500: 'hsl(var(--gray-500))',
+          600: 'hsl(var(--gray-600))',
+          700: 'hsl(var(--gray-700))',
+          800: 'hsl(var(--gray-800))',
+        },
+        green: {
+          light: 'hsl(var(--green-light))',
+          base: 'hsl(var(--green-base))',
+          dark: 'hsl(var(--green-dark))',
+        },
+        blue: {
+          light: 'hsl(var(--blue-light))',
+          base: 'hsl(var(--blue-base))',
+          dark: 'hsl(var(--blue-dark))',
+        },
+        purple: {
+          light: 'hsl(var(--purple-light))',
+          base: 'hsl(var(--purple-base))',
+          dark: 'hsl(var(--purple-dark))',
+        },
+        orange: {
+          light: 'hsl(var(--orange-light))',
+          base: 'hsl(var(--orange-base))',
+          dark: 'hsl(var(--orange-dark))',
+        },
+        pink: {
+          light: 'hsl(var(--pink-light))',
+          base: 'hsl(var(--pink-base))',
+          dark: 'hsl(var(--pink-dark))',
+        },
+        yellow: {
+          light: 'hsl(var(--yellow-light))',
+          base: 'hsl(var(--yellow-base))',
+          dark: 'hsl(var(--yellow-dark))',
+        },
+        red: {
+          base: 'hsl(var(--red-base))',
         }
       },
       borderRadius: {
@@ -89,5 +128,5 @@ export default {
       }
     }
   },
-  plugins: [tailwindcssAnimate, require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 }

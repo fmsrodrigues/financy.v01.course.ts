@@ -7,15 +7,15 @@ export function Header() {
   const { user } = useAuthStore()
   return (
     <header className="w-full border-b border-gray-200 bg-white">
-      <div className="mx-auto max-w-[1200px] px-16 py-4 flex items-center justify-between">
+      <div className="mx-auto max-w-[1280px] px-12 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src={logo} alt="Financy" className="h-8" />
+          <img src={logo} alt="Financy" className="h-6" />
         </div>
-        <nav className="flex items-center gap-6 text-sm">
+        <nav className="flex items-center gap-5 text-sm">
           <NavLink
             to="/"
             className={({ isActive }) =>
-              isActive ? "text-primary font-medium" : "text-gray-600"
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600"
             }
           >
             Dashboard
@@ -23,23 +23,23 @@ export function Header() {
           <NavLink
             to="/transactions"
             className={({ isActive }) =>
-              isActive ? "text-primary font-medium" : "text-gray-600"
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600"
             }
           >
-            Transacoes
+            Transações
           </NavLink>
           <NavLink
             to="/categories"
             className={({ isActive }) =>
-              isActive ? "text-primary font-medium" : "text-gray-600"
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600"
             }
           >
             Categorias
           </NavLink>
         </nav>
         <NavLink to="/profile" className="flex items-center">
-          <Avatar>
-            <AvatarFallback className="bg-gray-200 text-gray-700">
+          <Avatar className="h-9 w-9">
+            <AvatarFallback className="bg-gray-300 text-gray-800 text-sm font-medium">
               {user?.name?.slice(0, 2).toUpperCase() ?? "CT"}
             </AvatarFallback>
           </Avatar>

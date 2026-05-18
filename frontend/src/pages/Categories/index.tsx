@@ -17,13 +17,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useMutation, useQuery } from "@apollo/client/react"
-import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY } from "@/lib/graphql/queries"
+import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
 import { toast } from "sonner"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { categorySchema } from "@/lib/forms"
 import { z } from "zod"
+import { cn } from "@/lib/utils"
 
 const summaryCardConfig = [
   {
@@ -32,15 +33,13 @@ const summaryCardConfig = [
   },
   {
     icon: statsIcon,
-    label: "Total de transacoes",
+    label: "Total de transações",
   },
   {
     icon: utensilsIcon,
     label: "Categoria mais utilizada",
   },
 ]
-
-// Mocked category cards removed; categories render only from API.
 
 const iconMap: Record<string, string> = {
   utensils: utensilsIcon,
@@ -65,50 +64,19 @@ const iconOptions = [
 ]
 
 const colorOptions = [
-  {
-    key: "blue",
-    value: "bg-[hsl(var(--blue-light))] text-[hsl(var(--blue-dark))]",
-    preview: "bg-[hsl(var(--blue-base))]",
-  },
-  {
-    key: "purple",
-    value: "bg-[hsl(var(--purple-light))] text-[hsl(var(--purple-dark))]",
-    preview: "bg-[hsl(var(--purple-base))]",
-  },
-  {
-    key: "pink",
-    value: "bg-[hsl(var(--pink-light))] text-[hsl(var(--pink-dark))]",
-    preview: "bg-[hsl(var(--pink-base))]",
-  },
-  {
-    key: "red",
-    value: "bg-[hsl(var(--red-light))] text-[hsl(var(--red-dark))]",
-    preview: "bg-[hsl(var(--red-base))]",
-  },
-  {
-    key: "orange",
-    value: "bg-[hsl(var(--orange-light))] text-[hsl(var(--orange-dark))]",
-    preview: "bg-[hsl(var(--orange-base))]",
-  },
-  {
-    key: "yellow",
-    value: "bg-[hsl(var(--yellow-light))] text-[hsl(var(--yellow-dark))]",
-    preview: "bg-[hsl(var(--yellow-base))]",
-  },
-  {
-    key: "green",
-    value: "bg-[hsl(var(--green-light))] text-[hsl(var(--green-dark))]",
-    preview: "bg-[hsl(var(--green-base))]",
-  },
-  {
-    key: "gray",
-    value: "bg-[hsl(var(--gray-200))] text-[hsl(var(--gray-600))]",
-    preview: "bg-[hsl(var(--gray-500))]",
-  },
+  { key: "blue", preview: "bg-[#2563EB]" },
+  { key: "purple", preview: "bg-[#9333EA]" },
+  { key: "pink", preview: "bg-[#DB2777]" },
+  { key: "red", preview: "bg-[#DC2626]" },
+  { key: "orange", preview: "bg-[#EA580C]" },
+  { key: "yellow", preview: "bg-[#EAB308]" },
+  { key: "green", preview: "bg-[#16A34A]" },
+  { key: "gray", preview: "bg-[#6B7280]" },
 ]
 
 export function Categories() {
   const { data } = useQuery(LIST_CATEGORIES)
+  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
   const [createCategory] = useMutation(CREATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }],
     awaitRefetchQueries: true,
@@ -123,7 +91,7 @@ export function Categories() {
   })
   const form = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
-    defaultValues: { name: "", description: "", color: "", icon: "" },
+    defaultValues: { name: "", description: "", color: "blue", icon: "tag" },
   })
 
   const [editId, setEditId] = useState<string | null>(null)
@@ -132,7 +100,9 @@ export function Categories() {
     defaultValues: { name: "", description: "", color: "", icon: "" },
   })
 
-  const categoriesData = data?.listCategories?.length
+  const transactions = transactionsData?.listTransactions ?? []
+  
+  const categories = data?.listCategories?.length
     ? data.listCategories.map(
         (category: {
           id: string
@@ -140,34 +110,40 @@ export function Categories() {
           description?: string
           color: string
           icon: string
-        }) => ({
-          id: category.id,
-          title: category.name,
-          description: category.description || "",
-          tag: category.name,
-          color: category.color,
-          icon: iconMap[category.icon] ?? tagIcon,
-          iconKey: category.icon,
-          count: "0 itens",
-        })
+        }) => {
+          const count = transactions.filter((t: any) => t.category?.id === category.id).length
+          return {
+            id: category.id,
+            title: category.name,
+            description: category.description || "Sem descrição",
+            tag: category.name,
+            color: category.color,
+            icon: iconMap[category.icon] ?? tagIcon,
+            iconKey: category.icon,
+            count: \`\${count} itens\`,
+            countNum: count
+          }
+        }
       )
     : []
+
+  const topCategory = [...categories].sort((a, b) => b.countNum - a.countNum)[0]
 
   const summaryCards = [
     {
       icon: summaryCardConfig[0].icon,
       label: summaryCardConfig[0].label,
-      value: String(categoriesData.length),
+      value: String(categories.length),
     },
     {
       icon: summaryCardConfig[1].icon,
       label: summaryCardConfig[1].label,
-      value: "0",
+      value: String(transactions.length),
     },
     {
-      icon: summaryCardConfig[2].icon,
+      icon: topCategory?.icon ?? summaryCardConfig[2].icon,
       label: summaryCardConfig[2].label,
-      value: categoriesData[0]?.title ?? "-",
+      value: topCategory?.title ?? "-",
     },
   ]
 
@@ -184,7 +160,7 @@ export function Categories() {
         },
       })
       toast.success("Categoria criada com sucesso")
-      form.reset({ name: "", description: "", color: "", icon: "" })
+      form.reset({ name: "", description: "", color: "blue", icon: "tag" })
     } catch (error) {
       toast.error("Falha ao criar categoria")
     }
@@ -222,18 +198,18 @@ export function Categories() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Categorias</h1>
+          <h1 className="text-[28px] font-bold text-gray-800">Categorias</h1>
           <p className="text-sm text-gray-500">
-            Organize suas transacoes por categorias
+            Organize suas transações por categorias
           </p>
         </div>
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="gap-2">
-              <img src={plusIcon} alt="" className="h-4 w-4" />
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg">
+              <img src={plusIcon} alt="" className="h-5 w-5" />
               Nova categoria
             </Button>
           </DialogTrigger>
@@ -241,38 +217,38 @@ export function Categories() {
             <DialogHeader>
               <DialogTitle>Nova categoria</DialogTitle>
               <DialogDescription>
-                Organize suas transacoes com categorias
+                Organize suas transações com categorias
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Titulo</Label>
-                <Input id="title" placeholder="Ex. Alimentacao" {...form.register("name")} />
+                <Label htmlFor="title">Título</Label>
+                <Input id="title" placeholder="Ex. Alimentação" {...form.register("name")} />
                 {form.formState.errors.name && (
                   <p className="text-xs text-red-500">{form.formState.errors.name.message}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Descricao</Label>
-                <Input id="description" placeholder="Descricao da categoria" {...form.register("description")} />
+                <Label htmlFor="description">Descrição</Label>
+                <Input id="description" placeholder="Ex. Despesas com restaurantes e delivery" {...form.register("description")} />
                 <p className="text-xs text-gray-400">Opcional</p>
               </div>
               <div className="space-y-2">
-                <Label>Icone</Label>
-                <Input type="hidden" {...form.register("icon")} />
+                <Label>Ícone</Label>
                 <div className="grid grid-cols-8 gap-2">
                       {iconOptions.map((item) => (
                         <button
                           key={item.key}
                           type="button"
-                      className={
+                      className={cn(
+                        "flex h-10 w-10 items-center justify-center rounded-md border",
                         form.watch("icon") === item.key
-                          ? "flex h-10 w-10 items-center justify-center rounded-md border border-gray-900"
-                          : "flex h-10 w-10 items-center justify-center rounded-md border border-gray-200"
-                      }
+                          ? "border-[#1f6f43] bg-green-light/20"
+                          : "border-gray-200"
+                      )}
                           onClick={() => form.setValue("icon", item.key, { shouldValidate: true })}
                         >
-                          <img src={item.icon} alt="" className="h-4 w-4" />
+                          <img src={item.icon} alt="" className="h-5 w-5" />
                         </button>
                       ))}
                 </div>
@@ -282,18 +258,19 @@ export function Categories() {
               </div>
               <div className="space-y-2">
                 <Label>Cor</Label>
-                <Input type="hidden" {...form.register("color")} />
                 <div className="flex flex-wrap gap-2">
                   {colorOptions.map((color) => (
                     <button
                       key={color.key}
                       type="button"
-                      className={
-                        form.watch("color") === color.value
-                          ? `h-8 w-8 rounded-md border border-gray-900 ${color.preview}`
-                          : `h-8 w-8 rounded-md border border-gray-200 ${color.preview}`
-                      }
-                      onClick={() => form.setValue("color", color.value, { shouldValidate: true })}
+                      className={cn(
+                        "h-8 w-8 rounded-md border",
+                        form.watch("color") === color.key
+                          ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
+                          : "border-transparent",
+                        color.preview
+                      )}
+                      onClick={() => form.setValue("color", color.key, { shouldValidate: true })}
                     />
                   ))}
                 </div>
@@ -301,8 +278,8 @@ export function Categories() {
                   <p className="text-xs text-red-500">{form.formState.errors.color.message}</p>
                 )}
               </div>
-              <Button className="w-full" onClick={form.handleSubmit(handleCreateCategory)}>
-                Salvar
+              <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={form.handleSubmit(handleCreateCategory)}>
+                Criar Categoria
               </Button>
             </div>
           </DialogContent>
@@ -311,16 +288,16 @@ export function Categories() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {summaryCards.map((card) => (
-          <Card key={card.label} className="border-gray-200">
+          <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex items-center gap-4 p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
-                <img src={card.icon} alt="" className="h-5 w-5" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+                <img src={card.icon} alt="" className="h-6 w-6" />
               </div>
               <div>
-                <div className="text-2xl font-semibold text-gray-900">
+                <div className="text-[28px] font-bold text-gray-800 leading-tight">
                   {card.value}
                 </div>
-                <div className="text-xs uppercase tracking-wide text-gray-500">
+                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
               </div>
@@ -330,30 +307,22 @@ export function Categories() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {categoriesData.map((category) => (
-          <Card key={category.title} className="border-gray-200">
-            <CardContent className="p-6 space-y-4">
+        {categories.map((category) => (
+          <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
+            <CardContent className="p-[25px] space-y-6">
               <div className="flex items-start justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
-                  <img src={category.icon} alt="" className="h-5 w-5" />
+                <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", \`bg-\${category.color}-light\`)}>
+                  <img src={category.icon} alt="" className="h-6 w-6" />
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9"
-                    onClick={() => category.id && handleDeleteCategory(category.id)}
-                  >
-                    <img src={trashIcon} alt="" className="h-4 w-4" />
-                  </Button>
-                  <Dialog open={Boolean(editId)} onOpenChange={(open) => !open && setEditId(null)}>
+                  <Dialog open={editId === category.id} onOpenChange={(open) => !open && setEditId(null)}>
                   <DialogTrigger asChild>
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9"
+                      className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200"
                       onClick={() => {
-                        setEditId(category.id ?? null)
+                        setEditId(category.id)
                         editForm.reset({
                           name: category.title,
                           description: category.description,
@@ -379,23 +348,23 @@ export function Categories() {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label>Descricao</Label>
+                          <Label>Descrição</Label>
                           <Input {...editForm.register("description")} />
                           <p className="text-xs text-gray-400">Opcional</p>
                         </div>
                         <div className="space-y-2">
-                          <Label>Icone</Label>
-                          <Input type="hidden" {...editForm.register("icon")} />
+                          <Label>Ícone</Label>
                           <div className="grid grid-cols-8 gap-2">
                             {iconOptions.map((item) => (
                               <button
                                 key={item.key}
                                 type="button"
-                                className={
+                                className={cn(
+                                  "flex h-10 w-10 items-center justify-center rounded-md border",
                                   editForm.watch("icon") === item.key
-                                    ? "flex h-10 w-10 items-center justify-center rounded-md border border-gray-900"
-                                    : "flex h-10 w-10 items-center justify-center rounded-md border border-gray-200"
-                                }
+                                    ? "border-[#1f6f43] bg-green-light/20"
+                                    : "border-gray-200"
+                                )}
                                 onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
                               >
                                 <img src={item.icon} alt="" className="h-4 w-4" />
@@ -408,18 +377,19 @@ export function Categories() {
                         </div>
                         <div className="space-y-2">
                           <Label>Cor</Label>
-                          <Input type="hidden" {...editForm.register("color")} />
                           <div className="flex flex-wrap gap-2">
                             {colorOptions.map((color) => (
                               <button
                                 key={color.key}
                                 type="button"
-                                className={
-                                  editForm.watch("color") === color.value
-                                    ? `h-8 w-8 rounded-md border border-gray-900 ${color.preview}`
-                                    : `h-8 w-8 rounded-md border border-gray-200 ${color.preview}`
-                                }
-                                onClick={() => editForm.setValue("color", color.value, { shouldValidate: true })}
+                                className={cn(
+                                  "h-8 w-8 rounded-md border",
+                                  editForm.watch("color") === color.key
+                                    ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
+                                    : "border-transparent",
+                                  color.preview
+                                )}
+                                onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
                               />
                             ))}
                           </div>
@@ -427,29 +397,37 @@ export function Categories() {
                             <p className="text-xs text-red-500">{editForm.formState.errors.color.message}</p>
                           )}
                         </div>
-                        <Button className="w-full" onClick={editForm.handleSubmit(handleUpdateCategory)}>
-                          Salvar
+                        <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={editForm.handleSubmit(handleUpdateCategory)}>
+                          Salvar Alterações
                         </Button>
                       </div>
                     </DialogContent>
                   </Dialog>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200"
+                    onClick={() => category.id && handleDeleteCategory(category.id)}
+                  >
+                    <img src={trashIcon} alt="" className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
-              <div>
-                <div className="text-lg font-semibold text-gray-900">
+              <div className="min-h-[4.5rem]">
+                <div className="text-xl font-bold text-gray-800">
                   {category.title}
                 </div>
-                <div className="text-sm text-gray-500">{category.description}</div>
+                <div className="text-sm text-gray-500 mt-1 line-clamp-2">{category.description}</div>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between pt-2">
                 <TagPill label={category.tag} color={category.color} />
-                <span className="text-sm text-gray-500">{category.count}</span>
+                <span className="text-sm font-medium text-gray-500">{category.count}</span>
               </div>
             </CardContent>
           </Card>
         ))}
-        {categoriesData.length === 0 && (
-          <div className="col-span-full flex items-center justify-center py-12 text-sm text-gray-500">
+        {categories.length === 0 && (
+          <div className="col-span-full flex items-center justify-center py-20 text-sm text-gray-500">
             Nenhuma categoria cadastrada
           </div>
         )}

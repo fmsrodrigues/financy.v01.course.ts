@@ -7,60 +7,58 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 210 17% 98%;
+    --foreground: 221 39% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 221 39% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 148 55% 28%;
+    --popover-foreground: 221 39% 11%;
+    --primary: 147 56% 28%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 216 12% 45%;
-    --accent: 210 20% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --secondary: 220 13% 91%;
+    --secondary-foreground: 221 39% 11%;
+    --muted: 220 13% 91%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 220 13% 91%;
+    --accent-foreground: 221 39% 11%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 148 55% 28%;
+    --ring: 147 56% 28%;
     --radius: 0.75rem;
 
-    --brand-dark: 142 61% 19%;
-    --brand-base: 148 55% 28%;
-
-    --gray-800: 220 26% 14%;
-    --gray-700: 216 19% 23%;
-    --gray-600: 216 15% 34%;
-    --gray-500: 217 13% 46%;
+    --brand-base: 147 56% 28%;
+    --gray-800: 221 39% 11%;
+    --gray-700: 217 19% 27%;
+    --gray-600: 215 14% 34%;
+    --gray-500: 220 9% 46%;
     --gray-400: 218 11% 65%;
-    --gray-300: 220 13% 91%;
-    --gray-200: 220 14% 96%;
+    --gray-300: 216 12% 84%;
+    --gray-200: 220 13% 91%;
     --gray-100: 210 17% 98%;
 
-    --blue-dark: 218 75% 43%;
-    --blue-base: 220 83% 57%;
-    --blue-light: 214 95% 92%;
-    --purple-dark: 271 76% 47%;
-    --purple-base: 271 76% 56%;
-    --purple-light: 270 100% 95%;
-    --pink-dark: 334 74% 42%;
-    --pink-base: 333 73% 52%;
-    --pink-light: 329 100% 95%;
+    --blue-dark: 224 76% 48%;
+    --blue-base: 221 83% 53%;
+    --blue-light: 214 95% 93%;
+    --purple-dark: 272 72% 47%;
+    --purple-base: 271 81% 56%;
+    --purple-light: 269 100% 95%;
+    --pink-dark: 335 78% 42%;
+    --pink-base: 334 73% 52%;
+    --pink-light: 326 78% 95%;
     --red-dark: 0 74% 42%;
-    --red-base: 0 73% 52%;
+    --red-base: 0 72% 51%;
     --red-light: 0 85% 94%;
-    --orange-dark: 20 90% 40%;
-    --orange-base: 20 85% 54%;
-    --orange-light: 33 100% 93%;
-    --yellow-dark: 43 89% 34%;
+    --orange-dark: 17 88% 40%;
+    --orange-base: 21 90% 48%;
+    --orange-light: 34 100% 92%;
+    --yellow-dark: 35 92% 33%;
     --yellow-base: 43 93% 43%;
-    --yellow-light: 48 97% 89%;
-    --green-dark: 142 51% 34%;
-    --green-base: 142 67% 36%;
-    --green-light: 139 62% 93%;
+    --yellow-light: 55 74% 88%;
+    --green-dark: 142 72% 29%;
+    --green-base: 142 76% 36%;
+    --green-light: 141 72% 93%;
   }
 }
 

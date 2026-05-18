@@ -13,7 +13,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-100">
       {!hideHeader && <Header />}
-      <main className={hideHeader ? "px-6" : "mx-auto px-16 py-8 max-w-[1200px]"}>
+      <main className={hideHeader ? "" : "mx-auto px-12 py-12 max-w-[1280px]"}>
         {children}
       </main>
       <Toaster />
