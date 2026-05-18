@@ -47,6 +47,8 @@ const iconMap: Record<string, string> = {
 }
 
 export function Dashboard() {
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
   const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
@@ -90,6 +92,7 @@ export function Dashboard() {
         categoryId: "",
         type: "expense",
       })
+      setIsCreateOpen(false)
     } catch (error) {
       toast.error("Falha ao criar transação")
     }
@@ -225,7 +228,7 @@ export function Dashboard() {
               )}
             </div>
             <div className="flex items-center justify-center border-t border-gray-200 py-5">
-              <Dialog>
+              <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
                   <Button variant="ghost" className="gap-1 text-sm font-medium text-[#1f6f43] hover:bg-green-light/50">
                     <img src={plusIcon} alt="" className="h-5 w-5" />
@@ -272,7 +275,7 @@ export function Dashboard() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="date">Data</Label>
-                        <Popover>
+                        <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
                           <PopoverTrigger asChild>
                             <div className="relative">
                               <Input
@@ -292,9 +295,12 @@ export function Dashboard() {
                             <Calendar
                               mode="single"
                               selected={form.watch("date") ? new Date(form.watch("date").split("/").reverse().join("-")) : undefined}
-                              onSelect={(day) =>
-                                day && form.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
-                              }
+                              onSelect={(day) => {
+                                if (day) {
+                                  form.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
+                                  setIsDatePickerOpen(false)
+                                }
+                              }}
                               initialFocus
                             />
                           </PopoverContent>
@@ -344,9 +350,21 @@ export function Dashboard() {
                         </p>
                       )}
                     </div>
-                    <Button className="w-full" onClick={form.handleSubmit(handleCreateTransaction)}>
-                      Salvar
-                    </Button>
+                    <div className="flex gap-3 pt-2">
+                      <Button 
+                        variant="outline" 
+                        className="flex-1 h-11 border-gray-200 text-gray-600"
+                        onClick={() => setIsCreateOpen(false)}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button 
+                        className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                        onClick={form.handleSubmit(handleCreateTransaction)}
+                      >
+                        Salvar
+                      </Button>
+                    </div>
                   </div>
                 </DialogContent>
               </Dialog>

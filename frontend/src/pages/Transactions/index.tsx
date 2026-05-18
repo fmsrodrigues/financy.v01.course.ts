@@ -59,6 +59,9 @@ export function Transactions() {
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
   const [periodFilter, setPeriodFilter] = useState<string>("")
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isCreateDatePickerOpen, setIsCreateDatePickerOpen] = useState(false)
+  const [isEditDatePickerOpen, setIsEditDatePickerOpen] = useState(false)
 
   const filters = useMemo(() => {
     const normalizedType = typeFilter === "income" ? "INCOME" : typeFilter === "expense" ? "EXPENSE" : undefined
@@ -197,6 +200,7 @@ export function Transactions() {
       })
       toast.success("Transação criada")
       createForm.reset()
+      setIsCreateOpen(false)
     } catch {
       toast.error("Falha ao criar transação")
     }
@@ -211,7 +215,7 @@ export function Transactions() {
             Gerencie todas as suas transações financeiras
           </p>
         </div>
-        <Dialog>
+        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6">
               <img src={plusIcon} alt="" className="h-5 w-5" />
@@ -235,7 +239,7 @@ export function Transactions() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Data</Label>
-                  <Popover>
+                  <Popover open={isCreateDatePickerOpen} onOpenChange={setIsCreateDatePickerOpen}>
                     <PopoverTrigger asChild>
                       <div className="relative">
                         <Input
@@ -257,10 +261,12 @@ export function Transactions() {
                             ? new Date(createForm.watch("date").split("/").reverse().join("-"))
                             : undefined
                         }
-                        onSelect={(day) =>
-                          day &&
-                          createForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
-                        }
+                        onSelect={(day) => {
+                          if (day) {
+                            createForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
+                            setIsCreateDatePickerOpen(false)
+                          }
+                        }}
                         initialFocus
                       />
                     </PopoverContent>
@@ -323,9 +329,21 @@ export function Transactions() {
                 </TabsList>
               </Tabs>
 
-              <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={createForm.handleSubmit(handleCreateTransaction)}>
-                Criar Transação
-              </Button>
+              <div className="flex gap-3 pt-2">
+                <Button 
+                  variant="outline" 
+                  className="flex-1 h-11 border-gray-200 text-gray-600"
+                  onClick={() => setIsCreateOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                  onClick={createForm.handleSubmit(handleCreateTransaction)}
+                >
+                  Salvar
+                </Button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
@@ -496,7 +514,7 @@ export function Transactions() {
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                               <Label>Data</Label>
-                              <Popover>
+                              <Popover open={isEditDatePickerOpen} onOpenChange={setIsEditDatePickerOpen}>
                                 <PopoverTrigger asChild>
                                   <div className="relative">
                                     <Input
@@ -513,9 +531,12 @@ export function Transactions() {
                                   <Calendar
                                     mode="single"
                                     selected={editForm.watch("date") ? new Date(editForm.watch("date").split("/").reverse().join("-")) : undefined}
-                                    onSelect={(day) =>
-                                      day && editForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
-                                    }
+                                    onSelect={(day) => {
+                                      if (day) {
+                                        editForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
+                                        setIsEditDatePickerOpen(false)
+                                      }
+                                    }}
                                     initialFocus
                                   />
                                 </PopoverContent>
@@ -560,9 +581,21 @@ export function Transactions() {
                               <p className="text-xs text-red-500">{editForm.formState.errors.categoryId.message}</p>
                             )}
                           </div>
-                          <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={editForm.handleSubmit(handleUpdate)}>
-                            Salvar Alterações
-                          </Button>
+                          <div className="flex gap-3 pt-2">
+                            <Button 
+                              variant="outline" 
+                              className="flex-1 h-11 border-gray-200 text-gray-600"
+                              onClick={() => setEditId(null)}
+                            >
+                              Cancelar
+                            </Button>
+                            <Button 
+                              className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                              onClick={editForm.handleSubmit(handleUpdate)}
+                            >
+                              Salvar
+                            </Button>
+                          </div>
                         </div>
                       </DialogContent>
                     </Dialog>
