@@ -201,7 +201,7 @@ export function Transactions() {
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6">
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6 text-white">
               <img src={plusIcon} alt="" className="h-5 w-5" />
               Nova transação
             </Button>
@@ -316,13 +316,13 @@ export function Transactions() {
               <div className="flex gap-3 pt-2">
                 <Button 
                   variant="outline" 
-                  className="flex-1 h-11 border-gray-200 text-gray-600"
+                  className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
                   onClick={() => setIsCreateOpen(false)}
                 >
                   Cancelar
                 </Button>
                 <Button 
-                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
                   onClick={createForm.handleSubmit(handleCreateTransaction)}
                 >
                   Salvar
@@ -452,10 +452,10 @@ export function Transactions() {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200"
+                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 group"
                       onClick={() => row.id && handleDelete(row.id)}
                     >
-                      <img src={trashIcon} alt="" className="h-4 w-4" />
+                      <img src={trashIcon} alt="" className="h-4 w-4 transition-colors group-hover:filter group-hover:invert-[25%] group-hover:sepia-[95%] group-hover:saturate-[5000%] group-hover:hue-rotate-[345deg] filter-[invert(27%)_sepia(91%)_saturate(5801%)_hue-rotate(346deg)_brightness(104%)_contrast(97%)]" />
                     </Button>
                     <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
                       <DialogTrigger asChild>
@@ -479,11 +479,11 @@ export function Transactions() {
                           className="mt-2"
                         >
                           <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="expense" className="gap-2">
+                            <TabsTrigger value="expense" className="gap-2 font-medium">
                               <img src={expenseIcon} alt="" className="h-4 w-4" />
                               Despesa
                             </TabsTrigger>
-                            <TabsTrigger value="income" className="gap-2">
+                            <TabsTrigger value="income" className="gap-2 font-medium">
                               <img src={incomeIcon} alt="" className="h-4 w-4" />
                               Receita
                             </TabsTrigger>
@@ -570,13 +570,13 @@ export function Transactions() {
                           <div className="flex gap-3 pt-2">
                             <Button 
                               variant="outline" 
-                              className="flex-1 h-11 border-gray-200 text-gray-600"
+                              className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
                               onClick={() => setEditId(null)}
                             >
                               Cancelar
                             </Button>
                             <Button 
-                              className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                              className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
                               onClick={editForm.handleSubmit(handleUpdate)}
                             >
                               Salvar

@@ -130,16 +130,19 @@ export function Dashboard() {
       value: "R$ " + (totals.totalIncome - totals.totalExpense).toLocaleString("pt-BR", {
         minimumFractionDigits: 2,
       }),
+      iconBg: "bg-purple-light",
     },
     {
       icon: incomeIcon,
       label: "Receitas do mês",
       value: "R$ " + totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
+      iconBg: "bg-green-light",
     },
     {
       icon: expenseIcon,
       label: "Despesas do mês",
       value: "R$ " + totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
+      iconBg: "bg-red-light",
     },
   ]
 
@@ -163,7 +166,9 @@ export function Dashboard() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex flex-col gap-4 p-[25px]">
               <div className="flex items-center gap-3">
-                <img src={card.icon} alt="" className="h-5 w-5" />
+                <div className={cn("flex h-8 w-8 items-center justify-center rounded-full", card.iconBg)}>
+                  <img src={card.icon} alt="" className="h-5 w-5" />
+                </div>
                 <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
@@ -208,7 +213,7 @@ export function Dashboard() {
                     <img 
                       src={item.amount.startsWith('+') ? incomeIcon : expenseIcon} 
                       alt="" 
-                      className="h-4 w-4" 
+                      className={cn("h-4 w-4", item.amount.startsWith('+') ? "text-green-base" : "text-red-base")} 
                     />
                   </div>
                 </div>
@@ -345,13 +350,13 @@ export function Dashboard() {
                     <div className="flex gap-3 pt-2">
                       <Button 
                         variant="outline" 
-                        className="flex-1 h-11 border-gray-200 text-gray-600"
+                        className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
                         onClick={() => setIsCreateOpen(false)}
                       >
                         Cancelar
                       </Button>
                       <Button 
-                        className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                        className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
                         onClick={form.handleSubmit(handleCreateTransaction)}
                       >
                         Salvar
