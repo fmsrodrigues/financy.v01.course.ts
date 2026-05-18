@@ -134,7 +134,7 @@ export function Transactions() {
       category: item.category?.name || "Sem categoria",
       categoryColor: item.category?.color ?? "gray",
       type: item.type === "INCOME" ? ("Entrada" as const) : ("Saida" as const),
-      amount: `${item.type === "INCOME" ? "+" : "-"} R$ ${Number(item.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      amount: (item.type === "INCOME" ? "+" : "-") + " R$ " + Number(item.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
       icon: item.category?.icon ?? "tag",
       iconColor: item.category?.color ?? "green",
       categoryId: item.category?.id,
@@ -431,7 +431,7 @@ export function Transactions() {
                   className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20 text-[14px]"
                 >
                   <div className="col-span-2 flex items-center gap-3">
-                    <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", `bg-${row.iconColor}-light`)}>
+                    <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + row.iconColor + "-light")}>
                       <img src={iconMap[row.icon] ?? marketIcon} alt="" className="h-4 w-4" />
                     </div>
                   <span className="font-medium text-gray-800">{row.title}</span>

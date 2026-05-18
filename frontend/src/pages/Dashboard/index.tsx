@@ -102,9 +102,9 @@ export function Dashboard() {
     date: new Date(item.date).toLocaleDateString("pt-BR"),
     tag: item.category?.name || "Sem categoria",
     tagColor: item.category?.color ?? "gray",
-    amount: `${item.type === "INCOME" ? "+" : "-"} R$ ${Number(item.amount).toLocaleString("pt-BR", {
+    amount: (item.type === "INCOME" ? "+" : "-") + " R$ " + Number(item.amount).toLocaleString("pt-BR", {
       minimumFractionDigits: 2,
-    })}`,
+    }),
     icon: iconMap[item.category?.icon ?? "tag"] ?? piggyIcon,
     iconColor: item.category?.color ?? "green",
   }))
@@ -122,19 +122,19 @@ export function Dashboard() {
     {
       icon: walletIcon,
       label: "Saldo total",
-      value: `R$ ${(totals.income - totals.expense).toLocaleString("pt-BR", {
+      value: "R$ " + (totals.income - totals.expense).toLocaleString("pt-BR", {
         minimumFractionDigits: 2,
-      })}`,
+      }),
     },
     {
       icon: incomeIcon,
       label: "Receitas do mês",
-      value: `R$ ${totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      value: "R$ " + totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
     },
     {
       icon: expenseIcon,
       label: "Despesas do mês",
-      value: `R$ ${totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      value: "R$ " + totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
     },
   ]
 
@@ -145,8 +145,8 @@ export function Dashboard() {
       return {
         label: category.name,
         color: category.color,
-        items: `${categoryTransactions.length} itens`,
-        total: `R$ ${total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+        items: categoryTransactions.length + " itens",
+        total: "R$ " + total.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
       }
     }
   ).sort((a: any, b: any) => b.items.localeCompare(a.items)).slice(0, 5)
@@ -184,7 +184,7 @@ export function Dashboard() {
             <div className="divide-y divide-gray-200">
               {recentTransactions.map((item: any) => (
                 <div key={item.id} className="flex items-center gap-4 px-6 py-5 h-20">
-                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", `bg-${item.iconColor}-light`)}>
+                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
                     <img src={item.icon} alt="" className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
