@@ -1,0 +1,357 @@
+import walletIcon from "@/assets/wallet.svg"
+import utensilsIcon from "@/assets/utensils.svg"
+import carIcon from "@/assets/car-front.svg"
+import marketIcon from "@/assets/shopping-cart.svg"
+import piggyIcon from "@/assets/piggy-bank.svg"
+import plusIcon from "@/assets/plus.svg"
+import calendarIcon from "@/assets/chevron-down.svg"
+import incomeIcon from "@/assets/circle-arrow-up.svg"
+import expenseIcon from "@/assets/circle-arrow-down.svg"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { TagPill } from "@/components/TagPill"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useMutation, useQuery } from "@apollo/client/react"
+import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
+import { toast } from "sonner"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { transactionSchema } from "@/lib/forms"
+import { z } from "zod"
+import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+import { format } from "date-fns"
+
+const iconMap: Record<string, string> = {
+  utensils: utensilsIcon,
+  "car-front": carIcon,
+  "shopping-cart": marketIcon,
+  "piggy-bank": piggyIcon,
+  tag: piggyIcon,
+  "heart-pulse": expenseIcon,
+  ticket: marketIcon,
+  house: marketIcon,
+}
+
+export function Dashboard() {
+  const { data: categoriesData } = useQuery(LIST_CATEGORIES)
+  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
+  const [createTransaction] = useMutation(CREATE_TRANSACTION, {
+    refetchQueries: [{ query: LIST_TRANSACTIONS }],
+    awaitRefetchQueries: true,
+  })
+  const form = useForm<z.infer<typeof transactionSchema>>({
+    resolver: zodResolver(transactionSchema),
+    defaultValues: {
+      description: "",
+      date: "",
+      amount: "",
+      categoryId: "",
+      type: "expense",
+    },
+  })
+
+  const handleCreateTransaction = async (values: z.infer<typeof transactionSchema>) => {
+    const parsedDate = parseDateInput(values.date)
+    if (!parsedDate) {
+      toast.error("Data invalida")
+      return
+    }
+    try {
+      await createTransaction({
+        variables: {
+          data: {
+            description: values.description,
+            date: parsedDate.toISOString(),
+            amount: parseCurrency(values.amount),
+            type: values.type === "income" ? "INCOME" : "EXPENSE",
+            categoryId: values.categoryId,
+          },
+        },
+      })
+      toast.success("Transacao criada com sucesso")
+      form.reset({
+        description: "",
+        date: "",
+        amount: "",
+        categoryId: "",
+        type: "expense",
+      })
+    } catch (error) {
+      toast.error("Falha ao criar transacao")
+    }
+  }
+
+  const transactions = transactionsData?.listTransactions ?? []
+  const recentTransactions = transactions.slice(0, 5).map((item: any) => ({
+    id: item.id,
+    title: item.description || "Transacao",
+    date: new Date(item.date).toLocaleDateString("pt-BR"),
+    tag: item.category?.name || "Sem categoria",
+    tagColor: item.category?.color ?? "bg-[hsl(var(--gray-200))] text-[hsl(var(--gray-600))]",
+    amount: `${item.type === "INCOME" ? "+" : "-"} R$ ${Number(item.amount).toLocaleString("pt-BR", {
+      minimumFractionDigits: 2,
+    })}`,
+    icon: iconMap[item.category?.icon ?? "tag"] ?? piggyIcon,
+  }))
+
+  const totals = transactions.reduce(
+    (acc: { income: number; expense: number }, item: any) => {
+      if (item.type === "INCOME") acc.income += Number(item.amount)
+      if (item.type === "EXPENSE") acc.expense += Number(item.amount)
+      return acc
+    },
+    { income: 0, expense: 0 }
+  )
+
+  const summaryCards = [
+    {
+      icon: walletIcon,
+      label: "Saldo total",
+      value: `R$ ${(totals.income - totals.expense).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+      })}`,
+    },
+    {
+      icon: incomeIcon,
+      label: "Receitas do mes",
+      value: `R$ ${totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+    },
+    {
+      icon: expenseIcon,
+      label: "Despesas do mes",
+      value: `R$ ${totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+    },
+  ]
+
+  const categorySummary = (categoriesData?.listCategories ?? []).map(
+    (category: { id: string; name: string; color: string }) => {
+      const categoryTransactions = transactions.filter((item: any) => item.category?.id === category.id)
+      const total = categoryTransactions.reduce((sum: number, item: any) => sum + Number(item.amount), 0)
+      return {
+        label: category.name,
+        color: category.color,
+        items: `${categoryTransactions.length} itens`,
+        total: `R$ ${total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+      }
+    }
+  )
+
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {summaryCards.map((card) => (
+          <Card key={card.label} className="border-gray-200">
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
+                <img src={card.icon} alt="" className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs uppercase tracking-wide text-gray-500">
+                  {card.label}
+                </div>
+                <div className="text-2xl font-semibold text-gray-900">
+                  {card.value}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
+        <Card className="border-gray-200">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div className="text-sm font-semibold text-gray-700">Transacoes recentes</div>
+            <button className="text-sm text-primary">Ver todas</button>
+          </CardHeader>
+          <CardContent className="px-0">
+            <div className="divide-y divide-gray-100">
+              {recentTransactions.map((item: any) => (
+                <div key={item.title} className="flex items-center gap-4 px-6 py-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100">
+                    <img src={item.icon} alt="" className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-gray-900">{item.title}</div>
+                    <div className="text-sm text-gray-500">{item.date}</div>
+                  </div>
+                  <TagPill label={item.tag} color={item.tagColor} />
+                  <div className="text-sm font-semibold text-gray-900">
+                    {item.amount}
+                  </div>
+                </div>
+              ))}
+              {recentTransactions.length === 0 && (
+                <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
+                  Nenhuma transacao cadastrada
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-center border-t border-gray-100 py-4">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" className="gap-2 text-primary">
+                    <img src={plusIcon} alt="" className="h-4 w-4" />
+                    Nova transacao
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-xl">
+                  <DialogHeader>
+                    <DialogTitle>Nova transacao</DialogTitle>
+                    <DialogDescription>
+                      Registre sua despesa ou receita
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Tabs
+                    defaultValue="expense"
+                    className="mt-2"
+                    onValueChange={(value) => form.setValue("type", value as "income" | "expense")}
+                  >
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="expense" className="gap-2">
+                        <img src={expenseIcon} alt="" className="h-4 w-4" />
+                        Despesa
+                      </TabsTrigger>
+                      <TabsTrigger value="income" className="gap-2">
+                        <img src={incomeIcon} alt="" className="h-4 w-4" />
+                        Receita
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Descricao</Label>
+                      <Input
+                        id="description"
+                        placeholder="Ex. Almoco no restaurante"
+                        {...form.register("description")}
+                      />
+                      {form.formState.errors.description && (
+                        <p className="text-xs text-red-500">
+                          {form.formState.errors.description.message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="date">Data</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <div className="relative">
+                              <Input
+                                id="date"
+                                placeholder="DD/MM/AA"
+                                value={form.watch("date")}
+                                onChange={(event) =>
+                                  form.setValue("date", formatDateInput(event.target.value), {
+                                    shouldValidate: true,
+                                  })
+                                }
+                              />
+                              <img src={calendarIcon} alt="" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                            </div>
+                          </PopoverTrigger>
+                          <PopoverContent align="start" className="p-0">
+                            <Calendar
+                              mode="single"
+                              selected={form.watch("date") ? new Date(form.watch("date").split("/").reverse().join("-")) : undefined}
+                              onSelect={(day) =>
+                                day && form.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
+                              }
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        {form.formState.errors.date && (
+                          <p className="text-xs text-red-500">
+                            {form.formState.errors.date.message}
+                          </p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="amount">Valor</Label>
+                        <Input
+                          id="amount"
+                          placeholder="0,00"
+                          value={form.watch("amount")}
+                          onChange={(event) =>
+                            form.setValue("amount", formatCurrencyInput(event.target.value), {
+                              shouldValidate: true,
+                            })
+                          }
+                        />
+                        {form.formState.errors.amount && (
+                          <p className="text-xs text-red-500">
+                            {form.formState.errors.amount.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Categoria</Label>
+                      <Select onValueChange={(value) => form.setValue("categoryId", value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categoriesData?.listCategories?.map((category: { id: string; name: string }) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.categoryId && (
+                        <p className="text-xs text-red-500">
+                          {form.formState.errors.categoryId.message}
+                        </p>
+                      )}
+                    </div>
+                    <Button className="w-full" onClick={form.handleSubmit(handleCreateTransaction)}>
+                      Salvar
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-gray-200">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div className="text-sm font-semibold text-gray-700">Categorias</div>
+            <button className="text-sm text-primary">Gerenciar</button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {categorySummary.map((category: any) => (
+              <div key={category.label} className="flex items-center gap-3">
+                <TagPill label={category.label} color={category.color} />
+                <span className="text-sm text-gray-500">{category.items}</span>
+                <span className="ml-auto text-sm font-semibold text-gray-900">
+                  {category.total}
+                </span>
+              </div>
+            ))}
+            {categorySummary.length === 0 && (
+              <div className="flex items-center justify-center py-8 text-sm text-gray-500">
+                Nenhuma categoria cadastrada
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
