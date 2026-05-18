@@ -21,7 +21,16 @@ export class CategoryResolver {
     @Arg('data', () => CreateCategoryInput) data: CreateCategoryInput,
     @Ctx() context: GraphqlContext
   ): Promise<CategoryModel> {
-    return this.categoryService.create(context.userId as string, data)
+    try {
+      return await this.categoryService.create(context.userId as string, data)
+    } catch (error) {
+      console.error('[category] create failed', {
+        userId: context.userId,
+        data,
+        error,
+      })
+      throw error
+    }
   }
 
   @Mutation(() => CategoryModel)
@@ -31,7 +40,17 @@ export class CategoryResolver {
     @Arg('data', () => UpdateCategoryInput) data: UpdateCategoryInput,
     @Ctx() context: GraphqlContext
   ): Promise<CategoryModel> {
-    return this.categoryService.update(context.userId as string, id, data)
+    try {
+      return await this.categoryService.update(context.userId as string, id, data)
+    } catch (error) {
+      console.error('[category] update failed', {
+        userId: context.userId,
+        id,
+        data,
+        error,
+      })
+      throw error
+    }
   }
 
   @Mutation(() => Boolean)
@@ -40,6 +59,15 @@ export class CategoryResolver {
     @Arg('id', () => String) id: string,
     @Ctx() context: GraphqlContext
   ): Promise<boolean> {
-    return this.categoryService.remove(context.userId as string, id)
+    try {
+      return await this.categoryService.remove(context.userId as string, id)
+    } catch (error) {
+      console.error('[category] delete failed', {
+        userId: context.userId,
+        id,
+        error,
+      })
+      throw error
+    }
   }
 }

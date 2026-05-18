@@ -1,14 +1,70 @@
 import { prismaClient } from '../../prisma/prisma'
-import { CreateTransactionInput, UpdateTransactionInput } from '../dtos/input/transaction.input'
+import { CreateTransactionInput, TransactionFilterInput, UpdateTransactionInput } from '../dtos/input/transaction.input'
 import { isTransactionType } from '../utils/transaction-type'
 
 export class TransactionService {
-  async list(userId: string) {
+  private buildWhere(userId: string, filters?: TransactionFilterInput) {
+    const where: any = { userId }
+
+    if (filters?.search) {
+      where.OR = [
+        { description: { contains: filters.search, mode: 'insensitive' } },
+        { category: { name: { contains: filters.search, mode: 'insensitive' } } },
+      ]
+    }
+
+    if (filters?.type) {
+      where.type = filters.type
+    }
+
+    if (filters?.categoryId) {
+      where.categoryId = filters.categoryId
+    }
+
+    if (filters?.period) {
+      const [year, month] = filters.period.split('-').map(Number)
+      if (year && month) {
+        const start = new Date(year, month - 1, 1)
+        const end = new Date(year, month, 1)
+        where.date = { gte: start, lt: end }
+      }
+    }
+
+    return where
+  }
+
+  async list(userId: string, filters?: TransactionFilterInput) {
+    const where = this.buildWhere(userId, filters)
+
     return prismaClient.transaction.findMany({
-      where: { userId },
+      where,
       orderBy: { date: 'desc' },
       include: { category: true },
     })
+  }
+
+  async listPage(userId: string, page: number, pageSize: number, filters?: TransactionFilterInput) {
+    const where = this.buildWhere(userId, filters)
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1
+    const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 10
+
+    const [items, total] = await Promise.all([
+      prismaClient.transaction.findMany({
+        where,
+        orderBy: { date: 'desc' },
+        include: { category: true },
+        skip: (safePage - 1) * safePageSize,
+        take: safePageSize,
+      }),
+      prismaClient.transaction.count({ where }),
+    ])
+
+    return {
+      items,
+      total,
+      page: safePage,
+      pageSize: safePageSize,
+    }
   }
 
   async create(userId: string, data: CreateTransactionInput) {

@@ -11,27 +11,47 @@ export class AuthResolver {
   async register(
     @Arg('data', () => RegisterInput) data: RegisterInput
   ): Promise<AuthOutput> {
-    return this.authService.register(data)
+    try {
+      return await this.authService.register(data)
+    } catch (error) {
+      console.error('[auth] register failed', { email: data.email, error })
+      throw error
+    }
   }
 
   @Mutation(() => AuthOutput)
   async login(
     @Arg('data', () => LoginInput) data: LoginInput
   ): Promise<AuthOutput> {
-    return this.authService.login(data)
+    try {
+      return await this.authService.login(data)
+    } catch (error) {
+      console.error('[auth] login failed', { email: data.email, error })
+      throw error
+    }
   }
 
   @Mutation(() => AuthOutput)
   async refreshToken(
     @Arg('data', () => RefreshTokenInput) data: RefreshTokenInput
   ): Promise<AuthOutput> {
-    return this.authService.refresh(data)
+    try {
+      return await this.authService.refresh(data)
+    } catch (error) {
+      console.error('[auth] refresh failed', { error })
+      throw error
+    }
   }
 
   @Mutation(() => Boolean)
   async logout(
     @Arg('data', () => RefreshTokenInput) data: RefreshTokenInput
   ): Promise<boolean> {
-    return this.authService.logout(data)
+    try {
+      return await this.authService.logout(data)
+    } catch (error) {
+      console.error('[auth] logout failed', { error })
+      throw error
+    }
   }
 }

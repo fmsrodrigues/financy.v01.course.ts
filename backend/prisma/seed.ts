@@ -22,6 +22,9 @@ async function main() {
       create: {
         id: `${user.id}-food`,
         name: 'Food',
+        description: 'Meals and groceries',
+        color: 'blue',
+        icon: 'utensils',
         userId: user.id,
       },
     }),
@@ -31,6 +34,9 @@ async function main() {
       create: {
         id: `${user.id}-salary`,
         name: 'Salary',
+        description: 'Income and bonuses',
+        color: 'green',
+        icon: 'piggy-bank',
         userId: user.id,
       },
     }),
@@ -40,6 +46,9 @@ async function main() {
       create: {
         id: `${user.id}-travel`,
         name: 'Travel',
+        description: 'Transportation expenses',
+        color: 'purple',
+        icon: 'car-front',
         userId: user.id,
       },
     }),

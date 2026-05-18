@@ -21,7 +21,11 @@ export const buildContext = async ({
     try {
       const payload = verifyJwt(token) as JwtPayload
       userId = payload.id
-    } catch (error) { }
+    } catch (error) {
+      console.error('[auth] invalid token', error)
+    }
+  } else if (authHeader) {
+    console.warn('[auth] unsupported authorization header')
   }
 
   return { userId, token, req, res }

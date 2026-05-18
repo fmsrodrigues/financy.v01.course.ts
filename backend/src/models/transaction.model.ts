@@ -27,3 +27,18 @@ export class TransactionModel {
   @Field(() => GraphQLISODateTime)
   updatedAt!: Date
 }
+
+@ObjectType()
+export class TransactionPage {
+  @Field(() => [TransactionModel])
+  items!: TransactionModel[]
+
+  @Field(() => Number)
+  total!: number
+
+  @Field(() => Number)
+  page!: number
+
+  @Field(() => Number)
+  pageSize!: number
+}

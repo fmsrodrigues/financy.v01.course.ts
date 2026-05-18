@@ -13,6 +13,9 @@ export class CategoryService {
     return prismaClient.category.create({
       data: {
         name: data.name,
+        description: data.description,
+        color: data.color,
+        icon: data.icon,
         userId,
       },
     })
@@ -28,6 +31,9 @@ export class CategoryService {
       where: { id },
       data: {
         name: data.name ?? category.name,
+        description: data.description ?? category.description,
+        color: data.color ?? category.color,
+        icon: data.icon ?? category.icon,
       },
     })
   }

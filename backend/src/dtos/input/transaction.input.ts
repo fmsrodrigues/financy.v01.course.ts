@@ -35,3 +35,18 @@ export class UpdateTransactionInput {
   @Field(() => String, { nullable: true })
   categoryId?: string
 }
+
+@InputType()
+export class TransactionFilterInput {
+  @Field(() => String, { nullable: true })
+  search?: string
+
+  @Field(() => String, { nullable: true })
+  type?: string
+
+  @Field(() => String, { nullable: true })
+  categoryId?: string
+
+  @Field(() => String, { nullable: true })
+  period?: string
+}

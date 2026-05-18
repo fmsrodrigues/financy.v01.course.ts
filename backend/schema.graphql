@@ -10,13 +10,19 @@ type AuthOutput {
 }
 
 type CategoryModel {
+  color: String!
   createdAt: DateTimeISO!
+  description: String
+  icon: String!
   id: ID!
   name: String!
   updatedAt: DateTimeISO!
 }
 
 input CreateCategoryInput {
+  color: String!
+  description: String
+  icon: String!
   name: String!
 }
 
@@ -53,7 +59,8 @@ type Mutation {
 
 type Query {
   listCategories: [CategoryModel!]!
-  listTransactions: [TransactionModel!]!
+  listTransactions(filters: TransactionFilterInput): [TransactionModel!]!
+  listTransactionsPage(filters: TransactionFilterInput, page: Float! = 1, pageSize: Float! = 10): TransactionPage!
 }
 
 input RefreshTokenInput {
@@ -64,6 +71,13 @@ input RegisterInput {
   email: String!
   name: String!
   password: String!
+}
+
+input TransactionFilterInput {
+  categoryId: String
+  period: String
+  search: String
+  type: String
 }
 
 type TransactionModel {
@@ -77,7 +91,17 @@ type TransactionModel {
   updatedAt: DateTimeISO!
 }
 
+type TransactionPage {
+  items: [TransactionModel!]!
+  page: Float!
+  pageSize: Float!
+  total: Float!
+}
+
 input UpdateCategoryInput {
+  color: String
+  description: String
+  icon: String
   name: String
 }
 
