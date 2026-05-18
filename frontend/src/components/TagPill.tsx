@@ -16,7 +16,7 @@ import {
   Mail, 
   PawPrint, 
   Wrench,
-  LucideIcon
+  type LucideIcon
 } from "lucide-react"
 
 export const iconMap: Record<string, LucideIcon> = {
