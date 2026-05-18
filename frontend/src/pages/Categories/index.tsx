@@ -1,15 +1,33 @@
+import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { useMutation, useQuery } from "@apollo/client/react"
+import { toast } from "sonner"
+
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { TagPill, iconMap } from "@/components/TagPill"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
+import { categorySchema } from "@/lib/forms"
+import { cn } from "@/lib/utils"
+
 import tagIcon from "@/assets/tag.svg"
 import statsIcon from "@/assets/arrow-up-down.svg"
 import utensilsIcon from "@/assets/utensils.svg"
 import editIcon from "@/assets/square-pen.svg"
 import trashIcon from "@/assets/trash.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
-import ticketIcon from "@/assets/ticket.svg"
+import plusIcon from "@/assets/plus.svg"
 import heartIcon from "@/assets/heart-pulse.svg"
 import carIcon from "@/assets/car-front.svg"
+import piggyIcon from "@/assets/piggy-bank.svg"
+import marketIcon from "@/assets/shopping-cart.svg"
+import ticketIcon from "@/assets/ticket.svg"
 import houseIcon from "@/assets/house.svg"
-import plusIcon from "@/assets/plus.svg"
 import briefcaseIcon from "@/assets/briefcase-business.svg"
 import bookIcon from "@/assets/book-open.svg"
 import baggageIcon from "@/assets/baggage-claim.svg"
@@ -18,21 +36,6 @@ import giftIcon from "@/assets/gift.svg"
 import mailboxIcon from "@/assets/mailbox.svg"
 import pawIcon from "@/assets/paw-print.svg"
 import toolIcon from "@/assets/tool-case.svg"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { TagPill } from "@/components/TagPill"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useMutation, useQuery } from "@apollo/client/react"
-import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
-import { toast } from "sonner"
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { categorySchema } from "@/lib/forms"
-import { z } from "zod"
-import { cn } from "@/lib/utils"
 
 const summaryCardConfig = [
   {
@@ -48,25 +51,6 @@ const summaryCardConfig = [
     label: "Categoria mais utilizada",
   },
 ]
-
-const iconMap: Record<string, string> = {
-  utensils: utensilsIcon,
-  "car-front": carIcon,
-  "heart-pulse": heartIcon,
-  "piggy-bank": piggyIcon,
-  "shopping-cart": marketIcon,
-  ticket: ticketIcon,
-  house: houseIcon,
-  tag: tagIcon,
-  "briefcase-business": briefcaseIcon,
-  "book-open": bookIcon,
-  "baggage-claim": baggageIcon,
-  dumbbell: dumbbellIcon,
-  gift: giftIcon,
-  mailbox: mailboxIcon,
-  "paw-print": pawIcon,
-  "tool-case": toolIcon,
-}
 
 const iconOptions = [
   { key: "utensils", icon: utensilsIcon },
@@ -88,19 +72,20 @@ const iconOptions = [
 ]
 
 const colorOptions = [
-  { key: "blue", preview: "bg-[#2563EB]" },
-  { key: "purple", preview: "bg-[#9333EA]" },
-  { key: "pink", preview: "bg-[#DB2777]" },
-  { key: "red", preview: "bg-[#DC2626]" },
-  { key: "orange", preview: "bg-[#EA580C]" },
-  { key: "yellow", preview: "bg-[#EAB308]" },
-  { key: "green", preview: "bg-[#16A34A]" },
-  { key: "gray", preview: "bg-[#6B7280]" },
+  { key: "blue", preview: "bg-blue-base" },
+  { key: "purple", preview: "bg-purple-base" },
+  { key: "pink", preview: "bg-pink-base" },
+  { key: "red", preview: "bg-red-base" },
+  { key: "orange", preview: "bg-orange-base" },
+  { key: "yellow", preview: "bg-yellow-base" },
+  { key: "green", preview: "bg-green-base" },
+  { key: "gray", preview: "bg-gray-500" },
 ]
 
 export function Categories() {
   const { data } = useQuery(LIST_CATEGORIES)
   const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
+  
   const [createCategory] = useMutation(CREATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }],
     awaitRefetchQueries: true,
@@ -113,6 +98,7 @@ export function Categories() {
     refetchQueries: [{ query: LIST_CATEGORIES }],
     awaitRefetchQueries: true,
   })
+
   const form = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
     defaultValues: { name: "", description: "", color: "blue", icon: "tag" },
@@ -120,6 +106,7 @@ export function Categories() {
 
   const [editId, setEditId] = useState<string | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  
   const editForm = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
     defaultValues: { name: "", description: "", color: "", icon: "" },
@@ -234,7 +221,7 @@ export function Categories() {
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg">
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg font-medium">
               <img src={plusIcon} alt="" className="h-5 w-5" />
               Nova categoria
             </Button>
@@ -267,10 +254,10 @@ export function Categories() {
                           key={item.key}
                           type="button"
                       className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-md border",
+                        "flex h-10 w-10 items-center justify-center rounded-md border transition-all",
                         form.watch("icon") === item.key
-                          ? "border-[#1f6f43] bg-green-light/20"
-                          : "border-gray-200"
+                          ? "border-[#1f6f43] bg-green-light/20 ring-1 ring-[#1f6f43]"
+                          : "border-gray-200 hover:border-gray-300"
                       )}
                           onClick={() => form.setValue("icon", item.key, { shouldValidate: true })}
                         >
@@ -290,10 +277,10 @@ export function Categories() {
                       key={color.key}
                       type="button"
                       className={cn(
-                        "h-8 w-8 rounded-md border",
+                        "h-8 w-8 rounded-md border transition-all",
                         form.watch("color") === color.key
                           ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
-                          : "border-transparent",
+                          : "border-transparent hover:scale-110",
                         color.preview
                       )}
                       onClick={() => form.setValue("color", color.key, { shouldValidate: true })}
@@ -307,13 +294,14 @@ export function Categories() {
               <div className="flex gap-3 pt-2">
                 <Button 
                   variant="outline" 
-                  className="flex-1 h-11 border-gray-200 text-gray-600"
+                  className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
                   onClick={() => setIsCreateOpen(false)}
+                  type="button"
                 >
                   Cancelar
                 </Button>
                 <Button 
-                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium" 
                   onClick={form.handleSubmit(handleCreateCategory)}
                 >
                   Criar Categoria
@@ -348,7 +336,7 @@ export function Categories() {
         {categories.map((category) => (
           <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
             <CardContent className="p-[25px] space-y-6">
-              <div className="flex items-start justify-between">
+              <div className="items-start flex justify-between">
                 <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", "bg-" + category.color + "-light")}>
                   <img src={category.icon} alt="" className="h-6 w-6" />
                 </div>
@@ -358,7 +346,7 @@ export function Categories() {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200"
+                      className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition-colors"
                       onClick={() => {
                         setEditId(category.id)
                         editForm.reset({
@@ -398,14 +386,14 @@ export function Categories() {
                                 key={item.key}
                                 type="button"
                                 className={cn(
-                                  "flex h-10 w-10 items-center justify-center rounded-md border",
+                                  "flex h-10 w-10 items-center justify-center rounded-md border transition-all",
                                   editForm.watch("icon") === item.key
-                                    ? "border-[#1f6f43] bg-green-light/20"
-                                    : "border-gray-200"
+                                    ? "border-[#1f6f43] bg-green-light/20 ring-1 ring-[#1f6f43]"
+                                    : "border-gray-200 hover:border-gray-300"
                                 )}
                                 onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
                               >
-                                <img src={item.icon} alt="" className="h-4 w-4" />
+                                <img src={item.icon} alt="" className="h-5 w-5" />
                               </button>
                             ))}
                           </div>
@@ -421,10 +409,10 @@ export function Categories() {
                                 key={color.key}
                                 type="button"
                                 className={cn(
-                                  "h-8 w-8 rounded-md border",
+                                  "h-8 w-8 rounded-md border transition-all",
                                   editForm.watch("color") === color.key
                                     ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
-                                    : "border-transparent",
+                                    : "border-transparent hover:scale-110",
                                   color.preview
                                 )}
                                 onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
@@ -438,13 +426,14 @@ export function Categories() {
                         <div className="flex gap-3 pt-2">
                           <Button 
                             variant="outline" 
-                            className="flex-1 h-11 border-gray-200 text-gray-600"
+                            className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
                             onClick={() => setEditId(null)}
+                            type="button"
                           >
                             Cancelar
                           </Button>
                           <Button 
-                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium" 
                             onClick={editForm.handleSubmit(handleUpdateCategory)}
                           >
                             Salvar Alterações
@@ -456,7 +445,7 @@ export function Categories() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200"
+                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors"
                     onClick={() => category.id && handleDeleteCategory(category.id)}
                   >
                     <img src={trashIcon} alt="" className="h-4 w-4" />

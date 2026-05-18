@@ -1,30 +1,23 @@
-import searchIcon from "@/assets/search.svg"
-import plusIcon from "@/assets/plus.svg"
-import editIcon from "@/assets/square-pen.svg"
-import trashIcon from "@/assets/trash.svg"
-import incomeIcon from "@/assets/circle-arrow-up.svg"
-import expenseIcon from "@/assets/circle-arrow-down.svg"
+import { useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { useMutation, useQuery } from "@apollo/client/react"
+import { toast } from "sonner"
+import { format } from "date-fns"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { TagPill } from "@/components/TagPill"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { TagPill, iconMap } from "@/components/TagPill"
 import { TypeChip } from "@/components/TypeChip"
-import utensilsIcon from "@/assets/utensils.svg"
-import carIcon from "@/assets/car-front.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
-import { useMemo, useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useMutation, useQuery } from "@apollo/client/react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+
 import {
   CREATE_TRANSACTION,
   DELETE_TRANSACTION,
@@ -32,27 +25,17 @@ import {
   LIST_TRANSACTIONS,
   UPDATE_TRANSACTION,
 } from "@/lib/graphql/queries"
-import { toast } from "sonner"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { transactionSchema } from "@/lib/forms"
-import { z } from "zod"
 import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Calendar } from "@/components/ui/calendar"
-import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 
-const iconMap: Record<string, string> = {
-  utensils: utensilsIcon,
-  "car-front": carIcon,
-  "shopping-cart": marketIcon,
-  "piggy-bank": piggyIcon,
-  tag: marketIcon,
-  "heart-pulse": expenseIcon,
-  ticket: marketIcon,
-  house: marketIcon,
-}
+import searchIcon from "@/assets/search.svg"
+import plusIcon from "@/assets/plus.svg"
+import editIcon from "@/assets/square-pen.svg"
+import trashIcon from "@/assets/trash.svg"
+import incomeIcon from "@/assets/circle-arrow-up.svg"
+import expenseIcon from "@/assets/circle-arrow-down.svg"
+import marketIcon from "@/assets/shopping-cart.svg"
 
 export function Transactions() {
   const [search, setSearch] = useState("")
@@ -84,6 +67,7 @@ export function Transactions() {
   })
   const { data: allTransactionsData } = useQuery(LIST_TRANSACTIONS)
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
+  
   const [deleteTransaction] = useMutation(DELETE_TRANSACTION, {
     refetchQueries: [{ query: LIST_TRANSACTIONS }, { query: LIST_TRANSACTIONS, variables: { filters } }],
     awaitRefetchQueries: true,

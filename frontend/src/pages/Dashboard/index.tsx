@@ -1,61 +1,47 @@
 import { useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { useMutation, useQuery } from "@apollo/client/react"
+import { toast } from "sonner"
+import { format } from "date-fns"
+import { Link } from "react-router-dom"
+
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { TagPill, iconMap } from "@/components/TagPill"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
+
+import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
+import { transactionSchema } from "@/lib/forms"
+import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
+import { cn } from "@/lib/utils"
+
 import walletIcon from "@/assets/wallet.svg"
-import utensilsIcon from "@/assets/utensils.svg"
-import carIcon from "@/assets/car-front.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
 import plusIcon from "@/assets/plus.svg"
 import calendarIcon from "@/assets/chevron-down.svg"
 import incomeIcon from "@/assets/circle-arrow-up.svg"
 import expenseIcon from "@/assets/circle-arrow-down.svg"
 import chevronRightIcon from "@/assets/chevron-right.svg"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { TagPill } from "@/components/TagPill"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useMutation, useQuery } from "@apollo/client/react"
-import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
-import { toast } from "sonner"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { transactionSchema } from "@/lib/forms"
-import { z } from "zod"
-import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Calendar } from "@/components/ui/calendar"
-import { format } from "date-fns"
-import { Link } from "react-router-dom"
-
-const iconMap: Record<string, string> = {
-  utensils: utensilsIcon,
-  "car-front": carIcon,
-  "shopping-cart": marketIcon,
-  "piggy-bank": piggyIcon,
-  tag: piggyIcon,
-  "heart-pulse": expenseIcon,
-  ticket: marketIcon,
-  house: marketIcon,
-}
+import piggyIcon from "@/assets/piggy-bank.svg"
 
 export function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
   const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
+  
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
     refetchQueries: [{ query: LIST_TRANSACTIONS }],
     awaitRefetchQueries: true,
   })
+
   const form = useForm<z.infer<typeof transactionSchema>>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -100,6 +86,7 @@ export function Dashboard() {
   }
 
   const transactions = transactionsData?.listTransactions ?? []
+  
   const recentTransactions = transactions.slice(0, 5).map((item: any) => ({
     id: item.id,
     title: item.description || "Transação",
@@ -401,8 +388,4 @@ export function Dashboard() {
       </div>
     </div>
   )
-}
-
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(" ")
 }
