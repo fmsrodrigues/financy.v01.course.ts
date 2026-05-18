@@ -109,20 +109,34 @@ export function Dashboard() {
     iconColor: item.category?.color ?? "green",
   }))
 
+  const currentMonth = new Date().getMonth()
+  const currentYear = new Date().getFullYear()
+
   const totals = transactions.reduce(
-    (acc: { income: number; expense: number }, item: any) => {
-      if (item.type === "INCOME") acc.income += Number(item.amount)
-      if (item.type === "EXPENSE") acc.expense += Number(item.amount)
+    (acc: { income: number; expense: number; totalIncome: number; totalExpense: number }, item: any) => {
+      const amount = Number(item.amount)
+      const transactionDate = new Date(item.date)
+      const isCurrentMonth = 
+        transactionDate.getMonth() === currentMonth && 
+        transactionDate.getFullYear() === currentYear
+
+      if (item.type === "INCOME") {
+        acc.totalIncome += amount
+        if (isCurrentMonth) acc.income += amount
+      } else {
+        acc.totalExpense += amount
+        if (isCurrentMonth) acc.expense += amount
+      }
       return acc
     },
-    { income: 0, expense: 0 }
+    { income: 0, expense: 0, totalIncome: 0, totalExpense: 0 }
   )
 
   const summaryCards = [
     {
       icon: walletIcon,
       label: "Saldo total",
-      value: "R$ " + (totals.income - totals.expense).toLocaleString("pt-BR", {
+      value: "R$ " + (totals.totalIncome - totals.totalExpense).toLocaleString("pt-BR", {
         minimumFractionDigits: 2,
       }),
     },
