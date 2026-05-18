@@ -96,7 +96,9 @@ export default {
           dark: 'hsl(var(--yellow-dark))',
         },
         red: {
+          light: 'hsl(var(--red-light))',
           base: 'hsl(var(--red-base))',
+          dark: 'hsl(var(--red-dark))',
         }
       },
       borderRadius: {

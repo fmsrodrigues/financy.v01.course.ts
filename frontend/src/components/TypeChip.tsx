@@ -11,7 +11,7 @@ export function TypeChip({ type, icon }: TypeChipProps) {
     <span
       className={cn(
         "inline-flex items-center gap-2 text-sm font-medium",
-        isIncome ? "text-green-dark" : "text-red-dark"
+        isIncome ? "text-green-base" : "text-red-base"
       )}
     >
       {icon && (
