@@ -380,12 +380,12 @@ export function Transactions() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-700">Período</label>
-              <Select value={periodFilter} onValueChange={setPeriodFilter}>
+              <Select value={periodFilter || "all"} onValueChange={(value) => setPeriodFilter(value === "all" ? "" : value)}>
                   <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Período" />
                   </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos</SelectItem>
+                  <SelectItem value="all">Todos</SelectItem>
                   {Array.from(
                     new Set(
                       (allTransactionsData?.listTransactions ?? []).map((item: any) =>
