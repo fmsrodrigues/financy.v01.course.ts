@@ -10,6 +10,14 @@ import heartIcon from "@/assets/heart-pulse.svg"
 import carIcon from "@/assets/car-front.svg"
 import houseIcon from "@/assets/house.svg"
 import plusIcon from "@/assets/plus.svg"
+import briefcaseIcon from "@/assets/briefcase-business.svg"
+import bookIcon from "@/assets/book-open.svg"
+import baggageIcon from "@/assets/baggage-claim.svg"
+import dumbbellIcon from "@/assets/dumbbell.svg"
+import giftIcon from "@/assets/gift.svg"
+import mailboxIcon from "@/assets/mailbox.svg"
+import pawIcon from "@/assets/paw-print.svg"
+import toolIcon from "@/assets/tool-case.svg"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TagPill } from "@/components/TagPill"
@@ -50,6 +58,14 @@ const iconMap: Record<string, string> = {
   ticket: ticketIcon,
   house: houseIcon,
   tag: tagIcon,
+  "briefcase-business": briefcaseIcon,
+  "book-open": bookIcon,
+  "baggage-claim": baggageIcon,
+  dumbbell: dumbbellIcon,
+  gift: giftIcon,
+  mailbox: mailboxIcon,
+  "paw-print": pawIcon,
+  "tool-case": toolIcon,
 }
 
 const iconOptions = [
@@ -61,6 +77,14 @@ const iconOptions = [
   { key: "ticket", icon: ticketIcon },
   { key: "house", icon: houseIcon },
   { key: "tag", icon: tagIcon },
+  { key: "briefcase-business", icon: briefcaseIcon },
+  { key: "book-open", icon: bookIcon },
+  { key: "baggage-claim", icon: baggageIcon },
+  { key: "dumbbell", icon: dumbbellIcon },
+  { key: "gift", icon: giftIcon },
+  { key: "mailbox", icon: mailboxIcon },
+  { key: "paw-print", icon: pawIcon },
+  { key: "tool-case", icon: toolIcon },
 ]
 
 const colorOptions = [
@@ -95,6 +119,7 @@ export function Categories() {
   })
 
   const [editId, setEditId] = useState<string | null>(null)
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
   const editForm = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
     defaultValues: { name: "", description: "", color: "", icon: "" },
@@ -161,6 +186,7 @@ export function Categories() {
       })
       toast.success("Categoria criada com sucesso")
       form.reset({ name: "", description: "", color: "blue", icon: "tag" })
+      setIsCreateOpen(false)
     } catch (error) {
       toast.error("Falha ao criar categoria")
     }
@@ -206,7 +232,7 @@ export function Categories() {
             Organize suas transações por categorias
           </p>
         </div>
-        <Dialog>
+        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg">
               <img src={plusIcon} alt="" className="h-5 w-5" />
@@ -278,9 +304,21 @@ export function Categories() {
                   <p className="text-xs text-red-500">{form.formState.errors.color.message}</p>
                 )}
               </div>
-              <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={form.handleSubmit(handleCreateCategory)}>
-                Criar Categoria
-              </Button>
+              <div className="flex gap-3 pt-2">
+                <Button 
+                  variant="outline" 
+                  className="flex-1 h-11 border-gray-200 text-gray-600"
+                  onClick={() => setIsCreateOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                  onClick={form.handleSubmit(handleCreateCategory)}
+                >
+                  Criar Categoria
+                </Button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
@@ -397,9 +435,21 @@ export function Categories() {
                             <p className="text-xs text-red-500">{editForm.formState.errors.color.message}</p>
                           )}
                         </div>
-                        <Button className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" onClick={editForm.handleSubmit(handleUpdateCategory)}>
-                          Salvar Alterações
-                        </Button>
+                        <div className="flex gap-3 pt-2">
+                          <Button 
+                            variant="outline" 
+                            className="flex-1 h-11 border-gray-200 text-gray-600"
+                            onClick={() => setEditId(null)}
+                          >
+                            Cancelar
+                          </Button>
+                          <Button 
+                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90" 
+                            onClick={editForm.handleSubmit(handleUpdateCategory)}
+                          >
+                            Salvar Alterações
+                          </Button>
+                        </div>
                       </div>
                     </DialogContent>
                   </Dialog>
