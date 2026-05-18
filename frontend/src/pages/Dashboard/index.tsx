@@ -184,7 +184,7 @@ export function Dashboard() {
             <div className="divide-y divide-gray-200">
               {recentTransactions.map((item: any) => (
                 <div key={item.id} className="flex items-center gap-4 px-6 py-5 h-20">
-                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", \`bg-\${item.iconColor}-light\`)}>
+                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", `bg-${item.iconColor}-light`)}>
                     <img src={item.icon} alt="" className="h-4 w-4" />
                   </div>
                   <div className="flex-1">

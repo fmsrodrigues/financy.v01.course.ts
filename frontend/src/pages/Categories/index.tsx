@@ -145,7 +145,7 @@ export function Categories() {
             color: category.color,
             icon: iconMap[category.icon] ?? tagIcon,
             iconKey: category.icon,
-            count: \`\${count} itens\`,
+            count: `${count} itens`,
             countNum: count
           }
         }
@@ -349,7 +349,7 @@ export function Categories() {
           <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
             <CardContent className="p-[25px] space-y-6">
               <div className="flex items-start justify-between">
-                <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", \`bg-\${category.color}-light\`)}>
+                <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", `bg-${category.color}-light`)}>
                   <img src={category.icon} alt="" className="h-6 w-6" />
                 </div>
                 <div className="flex gap-2">
