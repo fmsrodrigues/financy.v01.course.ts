@@ -130,21 +130,18 @@ export function Dashboard() {
       value: "R$ " + (totals.totalIncome - totals.totalExpense).toLocaleString("pt-BR", {
         minimumFractionDigits: 2,
       }),
-      iconBg: "bg-purple-light",
       iconFilter: "filter-purple",
     },
     {
       icon: incomeIcon,
       label: "Receitas do mês",
       value: "R$ " + totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      iconBg: "bg-green-light",
       iconFilter: "filter-green",
     },
     {
       icon: expenseIcon,
       label: "Despesas do mês",
       value: "R$ " + totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      iconBg: "bg-red-light",
       iconFilter: "filter-red",
     },
   ]
@@ -169,9 +166,7 @@ export function Dashboard() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex flex-col gap-4 p-[25px]">
               <div className="flex items-center gap-3">
-                <div className={cn("flex h-8 w-8 items-center justify-center rounded-full", card.iconBg)}>
-                  <img src={card.icon} alt="" className={cn("h-5 w-5", card.iconFilter)} />
-                </div>
+                <img src={card.icon} alt="" className={cn("h-5 w-5", card.iconFilter)} />
                 <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
