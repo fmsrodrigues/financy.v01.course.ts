@@ -5,6 +5,15 @@ import { z } from "zod"
 import { useMutation, useQuery } from "@apollo/client/react"
 import { toast } from "sonner"
 import { format } from "date-fns"
+import { 
+  Plus, 
+  Search, 
+  Trash2, 
+  SquarePen, 
+  ArrowUpCircle, 
+  ArrowDownCircle, 
+  Calendar as CalendarIcon
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -28,14 +37,6 @@ import {
 import { transactionSchema } from "@/lib/forms"
 import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-import searchIcon from "@/assets/search.svg"
-import plusIcon from "@/assets/plus.svg"
-import editIcon from "@/assets/square-pen.svg"
-import trashIcon from "@/assets/trash.svg"
-import incomeIcon from "@/assets/circle-arrow-up.svg"
-import expenseIcon from "@/assets/circle-arrow-down.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
 
 export function Transactions() {
   const [search, setSearch] = useState("")
@@ -122,7 +123,7 @@ export function Transactions() {
       categoryColor: item.category?.color ?? "gray",
       type: item.type === "INCOME" ? ("Entrada" as const) : ("Saida" as const),
       amount: (item.type === "INCOME" ? "+" : "-") + " R$ " + Number(item.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      icon: item.category?.icon ?? "tag",
+      icon: iconMap[item.category?.icon ?? "tag"] || Tag,
       iconColor: item.category?.color ?? "green",
       categoryId: item.category?.id,
     })) ?? []
@@ -202,7 +203,7 @@ export function Transactions() {
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 rounded-lg h-11 px-6 text-white font-medium">
-              <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
+              <Plus className="h-5 w-5" />
               Nova transação
             </Button>
           </DialogTrigger>
@@ -235,6 +236,7 @@ export function Transactions() {
                             })
                           }
                         />
+                        <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
                       </div>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="p-0">
@@ -303,11 +305,11 @@ export function Transactions() {
               >
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="expense" className="gap-2">
-                    <img src={expenseIcon} alt="" className="h-4 w-4" />
+                    <ArrowDownCircle className="h-4 w-4" />
                     Despesa
                   </TabsTrigger>
                   <TabsTrigger value="income" className="gap-2">
-                    <img src={incomeIcon} alt="" className="h-4 w-4" />
+                    <ArrowUpCircle className="h-4 w-4" />
                     Receita
                   </TabsTrigger>
                 </TabsList>
@@ -338,11 +340,7 @@ export function Transactions() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-700">Buscar</label>
               <div className="relative">
-              <img
-                src={searchIcon}
-                alt=""
-                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 opacity-60"
-              />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 opacity-60" />
                 <Input
                   placeholder="Buscar por descrição"
                   className="pl-10 h-11 border-gray-200"
@@ -434,7 +432,7 @@ export function Transactions() {
                 >
                   <div className="col-span-3 flex items-center gap-3">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + row.iconColor + "-light")}>
-                      <img src={iconMap[row.icon] ?? marketIcon} alt="" className="h-4 w-4" />
+                      <row.icon className={cn("h-4 w-4", "text-" + row.iconColor + "-dark")} />
                     </div>
                   <span className="font-medium text-gray-800">{row.title}</span>
                 </div>
@@ -444,7 +442,7 @@ export function Transactions() {
                 </div>
                 <TypeChip
                   type={row.type}
-                  icon={row.type === "Entrada" ? incomeIcon : expenseIcon}
+                  icon={true}
                 />
                 <div className="col-span-2 flex items-center justify-end gap-6">
                   <span className="font-semibold text-gray-800 whitespace-nowrap">{row.amount}</span>
@@ -452,10 +450,10 @@ export function Transactions() {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors"
+                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 group"
                       onClick={() => row.id && handleDelete(row.id)}
                     >
-                      <img src={trashIcon} alt="" className="h-4 w-4 filter-red" />
+                      <Trash2 className="h-4 w-4 text-red-base" />
                     </Button>
                     <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
                       <DialogTrigger asChild>
@@ -465,7 +463,7 @@ export function Transactions() {
                           className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200"
                           onClick={() => openEdit(row)}
                         >
-                          <img src={editIcon} alt="" className="h-4 w-4" />
+                          <SquarePen className="h-4 w-4" />
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-xl">
@@ -480,11 +478,11 @@ export function Transactions() {
                         >
                           <TabsList className="grid w-full grid-cols-2">
                             <TabsTrigger value="expense" className="gap-2 font-medium">
-                              <img src={expenseIcon} alt="" className="h-4 w-4" />
+                              <ArrowDownCircle className="h-4 w-4" />
                               Despesa
                             </TabsTrigger>
                             <TabsTrigger value="income" className="gap-2 font-medium">
-                              <img src={incomeIcon} alt="" className="h-4 w-4" />
+                              <ArrowUpCircle className="h-4 w-4" />
                               Receita
                             </TabsTrigger>
                           </TabsList>
@@ -511,6 +509,7 @@ export function Transactions() {
                                         })
                                       }
                                     />
+                                    <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
                                   </div>
                                 </PopoverTrigger>
                                 <PopoverContent align="start" className="p-0">

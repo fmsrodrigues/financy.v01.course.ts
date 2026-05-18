@@ -1,12 +1,15 @@
 import { cn } from "@/lib/utils"
+import { ArrowUpCircle, ArrowDownCircle } from "lucide-react"
 
 type TypeChipProps = {
   type: "Entrada" | "Saida"
-  icon?: string
+  icon?: boolean // Changed to boolean to indicate whether to show the standard arrow icon
 }
 
 export function TypeChip({ type, icon }: TypeChipProps) {
   const isIncome = type === "Entrada"
+  const IconComponent = isIncome ? ArrowUpCircle : ArrowDownCircle
+  
   return (
     <span
       className={cn(
@@ -15,10 +18,8 @@ export function TypeChip({ type, icon }: TypeChipProps) {
       )}
     >
       {icon && (
-        <img 
-          src={icon} 
-          alt="" 
-          className={cn("h-4 w-4", isIncome ? "filter-green" : "filter-red")} 
+        <IconComponent 
+          className="h-4 w-4" 
         />
       )}
       {type}

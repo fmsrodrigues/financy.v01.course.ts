@@ -4,6 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { useMutation, useQuery } from "@apollo/client/react"
 import { toast } from "sonner"
+import { 
+  Plus, 
+  Trash2, 
+  SquarePen, 
+  Tag as TagIcon
+} from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -16,60 +22,44 @@ import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY, LIS
 import { categorySchema } from "@/lib/forms"
 import { cn } from "@/lib/utils"
 
-import tagIcon from "@/assets/tag.svg"
+import tagIconAsset from "@/assets/tag.svg"
 import statsIcon from "@/assets/arrow-up-down.svg"
 import utensilsIcon from "@/assets/utensils.svg"
-import editIcon from "@/assets/square-pen.svg"
-import trashIcon from "@/assets/trash.svg"
-import plusIcon from "@/assets/plus.svg"
-import heartIcon from "@/assets/heart-pulse.svg"
-import carIcon from "@/assets/car-front.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
-import ticketIcon from "@/assets/ticket.svg"
-import houseIcon from "@/assets/house.svg"
-import briefcaseIcon from "@/assets/briefcase-business.svg"
-import bookIcon from "@/assets/book-open.svg"
-import baggageIcon from "@/assets/baggage-claim.svg"
-import dumbbellIcon from "@/assets/dumbbell.svg"
-import giftIcon from "@/assets/gift.svg"
-import mailboxIcon from "@/assets/mailbox.svg"
-import pawIcon from "@/assets/paw-print.svg"
-import toolIcon from "@/assets/tool-case.svg"
+import utensilsIconAsset from "@/assets/utensils.svg"
+import carIconAsset from "@/assets/car-front.svg"
+import heartIconAsset from "@/assets/heart-pulse.svg"
+import piggyIconAsset from "@/assets/piggy-bank.svg"
+import marketIconAsset from "@/assets/shopping-cart.svg"
+import ticketIconAsset from "@/assets/ticket.svg"
+import houseIconAsset from "@/assets/house.svg"
+import briefcaseIconAsset from "@/assets/briefcase-business.svg"
+import bookIconAsset from "@/assets/book-open.svg"
+import baggageIconAsset from "@/assets/baggage-claim.svg"
+import dumbbellIconAsset from "@/assets/dumbbell.svg"
+import giftIconAsset from "@/assets/gift.svg"
+import mailboxIconAsset from "@/assets/mailbox.svg"
+import pawIconAsset from "@/assets/paw-print.svg"
+import toolIconAsset from "@/assets/tool-case.svg"
 
 const summaryCardConfig = [
   {
-    icon: tagIcon,
+    icon: TagIcon,
     label: "Total de categorias",
   },
   {
-    icon: statsIcon,
+    icon: statsIcon, // Keep as asset until we find better lucide replacement for this specific one if needed
     label: "Total de transações",
   },
   {
-    icon: utensilsIcon,
+    icon: TagIcon,
     label: "Categoria mais utilizada",
   },
 ]
 
-const iconOptions = [
-  { key: "utensils", icon: utensilsIcon },
-  { key: "car-front", icon: carIcon },
-  { key: "heart-pulse", icon: heartIcon },
-  { key: "piggy-bank", icon: piggyIcon },
-  { key: "shopping-cart", icon: marketIcon },
-  { key: "ticket", icon: ticketIcon },
-  { key: "house", icon: houseIcon },
-  { key: "tag", icon: tagIcon },
-  { key: "briefcase-business", icon: briefcaseIcon },
-  { key: "book-open", icon: bookIcon },
-  { key: "baggage-claim", icon: baggageIcon },
-  { key: "dumbbell", icon: dumbbellIcon },
-  { key: "gift", icon: giftIcon },
-  { key: "mailbox", icon: mailboxIcon },
-  { key: "paw-print", icon: pawIcon },
-  { key: "tool-case", icon: toolIcon },
-]
+const iconOptions = Object.entries(iconMap).map(([key, Icon]) => ({
+  key,
+  Icon
+}))
 
 const colorOptions = [
   { key: "blue", preview: "bg-blue-base" },
@@ -130,7 +120,7 @@ export function Categories() {
             description: category.description || "Sem descrição",
             tag: category.name,
             color: category.color,
-            icon: iconMap[category.icon] ?? tagIcon,
+            Icon: iconMap[category.icon] || TagIcon,
             iconKey: category.icon,
             count: count + " itens",
             countNum: count
@@ -148,12 +138,13 @@ export function Categories() {
       value: String(categories.length),
     },
     {
-      icon: summaryCardConfig[1].icon,
+      icon: statsIcon,
+      isAsset: true,
       label: summaryCardConfig[1].label,
       value: String(transactions.length),
     },
     {
-      icon: topCategory?.icon ?? summaryCardConfig[2].icon,
+      icon: topCategory?.Icon ?? summaryCardConfig[2].icon,
       label: summaryCardConfig[2].label,
       value: topCategory?.title ?? "-",
     },
@@ -222,7 +213,7 @@ export function Categories() {
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg font-medium text-white">
-              <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
+              <Plus className="h-5 w-5" />
               Nova categoria
             </Button>
           </DialogTrigger>
@@ -261,7 +252,7 @@ export function Categories() {
                       )}
                           onClick={() => form.setValue("icon", item.key, { shouldValidate: true })}
                         >
-                          <img src={item.icon} alt="" className="h-5 w-5" />
+                          <item.Icon className="h-5 w-5" />
                         </button>
                       ))}
                 </div>
@@ -317,7 +308,11 @@ export function Categories() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex items-center gap-4 p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-                <img src={card.icon} alt="" className="h-6 w-6" />
+                {card.isAsset ? (
+                  <img src={card.icon as string} alt="" className="h-6 w-6" />
+                ) : (
+                  <card.icon className="h-6 w-6" />
+                )}
               </div>
               <div>
                 <div className="text-[28px] font-bold text-gray-800 leading-tight">
@@ -338,7 +333,7 @@ export function Categories() {
             <CardContent className="p-[25px] space-y-6">
               <div className="items-start flex justify-between">
                 <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", "bg-" + category.color + "-light")}>
-                  <img src={category.icon} alt="" className="h-6 w-6" />
+                  <category.Icon className={cn("h-6 w-6", "text-" + category.color + "-dark")} />
                 </div>
                 <div className="flex gap-2">
                   <Dialog open={editId === category.id} onOpenChange={(open) => !open && setEditId(null)}>
@@ -357,7 +352,7 @@ export function Categories() {
                         })
                       }}
                     >
-                      <img src={editIcon} alt="" className="h-4 w-4" />
+                      <SquarePen className="h-4 w-4" />
                     </Button>
                   </DialogTrigger>
                     <DialogContent className="max-w-xl">
@@ -393,7 +388,7 @@ export function Categories() {
                                 )}
                                 onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
                               >
-                                <img src={item.icon} alt="" className="h-4 w-4" />
+                                <item.Icon className="h-4 w-4" />
                               </button>
                             ))}
                           </div>
@@ -448,7 +443,7 @@ export function Categories() {
                     className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors group"
                     onClick={() => category.id && handleDeleteCategory(category.id)}
                   >
-                    <img src={trashIcon} alt="" className="h-4 w-4 filter-red" />
+                    <Trash2 className="h-4 w-4 text-red-base" />
                   </Button>
                 </div>
               </div>

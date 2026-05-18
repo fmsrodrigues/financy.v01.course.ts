@@ -1,39 +1,41 @@
 import { cn } from "@/lib/utils"
+import { 
+  Utensils, 
+  Car, 
+  Activity, 
+  PiggyBank, 
+  ShoppingCart, 
+  Ticket, 
+  House, 
+  Tag, 
+  Briefcase, 
+  BookOpen, 
+  BaggageClaim, 
+  Dumbbell, 
+  Gift, 
+  Mail, 
+  PawPrint, 
+  Wrench,
+  LucideIcon
+} from "lucide-react"
 
-import tagIcon from "@/assets/tag.svg"
-import utensilsIcon from "@/assets/utensils.svg"
-import marketIcon from "@/assets/shopping-cart.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
-import ticketIcon from "@/assets/ticket.svg"
-import heartIcon from "@/assets/heart-pulse.svg"
-import carIcon from "@/assets/car-front.svg"
-import houseIcon from "@/assets/house.svg"
-import briefcaseIcon from "@/assets/briefcase-business.svg"
-import bookIcon from "@/assets/book-open.svg"
-import baggageIcon from "@/assets/baggage-claim.svg"
-import dumbbellIcon from "@/assets/dumbbell.svg"
-import giftIcon from "@/assets/gift.svg"
-import mailboxIcon from "@/assets/mailbox.svg"
-import pawIcon from "@/assets/paw-print.svg"
-import toolIcon from "@/assets/tool-case.svg"
-
-export const iconMap: Record<string, string> = {
-  utensils: utensilsIcon,
-  "car-front": carIcon,
-  "heart-pulse": heartIcon,
-  "piggy-bank": piggyIcon,
-  "shopping-cart": marketIcon,
-  ticket: ticketIcon,
-  house: houseIcon,
-  tag: tagIcon,
-  "briefcase-business": briefcaseIcon,
-  "book-open": bookIcon,
-  "baggage-claim": baggageIcon,
-  dumbbell: dumbbellIcon,
-  gift: giftIcon,
-  mailbox: mailboxIcon,
-  "paw-print": pawIcon,
-  "tool-case": toolIcon,
+export const iconMap: Record<string, LucideIcon> = {
+  utensils: Utensils,
+  "car-front": Car,
+  "heart-pulse": Activity,
+  "piggy-bank": PiggyBank,
+  "shopping-cart": ShoppingCart,
+  ticket: Ticket,
+  house: House,
+  tag: Tag,
+  "briefcase-business": Briefcase,
+  "book-open": BookOpen,
+  "baggage-claim": BaggageClaim,
+  dumbbell: Dumbbell,
+  gift: Gift,
+  mailbox: Mail,
+  "paw-print": PawPrint,
+  "tool-case": Wrench,
 }
 
 export type CategoryColor = "blue" | "purple" | "pink" | "red" | "orange" | "yellow" | "green" | "gray"

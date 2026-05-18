@@ -6,6 +6,15 @@ import { useMutation, useQuery } from "@apollo/client/react"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { Link } from "react-router-dom"
+import { 
+  Wallet, 
+  ArrowUpCircle, 
+  ArrowDownCircle, 
+  ChevronRight, 
+  Plus, 
+  Calendar as CalendarIcon,
+  Tag
+} from "lucide-react"
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,14 +31,6 @@ import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/gr
 import { transactionSchema } from "@/lib/forms"
 import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-import walletIcon from "@/assets/wallet.svg"
-import plusIcon from "@/assets/plus.svg"
-import calendarIcon from "@/assets/chevron-down.svg"
-import incomeIcon from "@/assets/circle-arrow-up.svg"
-import expenseIcon from "@/assets/circle-arrow-down.svg"
-import chevronRightIcon from "@/assets/chevron-right.svg"
-import piggyIcon from "@/assets/piggy-bank.svg"
 
 export function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -96,8 +97,9 @@ export function Dashboard() {
     amount: (item.type === "INCOME" ? "+" : "-") + " R$ " + Number(item.amount).toLocaleString("pt-BR", {
       minimumFractionDigits: 2,
     }),
-    icon: iconMap[item.category?.icon ?? "tag"] ?? piggyIcon,
+    icon: iconMap[item.category?.icon ?? "tag"] ?? Tag,
     iconColor: item.category?.color ?? "green",
+    type: item.type
   }))
 
   const currentMonth = new Date().getMonth()
@@ -125,24 +127,24 @@ export function Dashboard() {
 
   const summaryCards = [
     {
-      icon: walletIcon,
+      icon: Wallet,
       label: "Saldo total",
       value: "R$ " + (totals.totalIncome - totals.totalExpense).toLocaleString("pt-BR", {
         minimumFractionDigits: 2,
       }),
-      iconFilter: "filter-purple",
+      iconColor: "text-purple-600",
     },
     {
-      icon: incomeIcon,
+      icon: ArrowUpCircle,
       label: "Receitas do mês",
       value: "R$ " + totals.income.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      iconFilter: "filter-green",
+      iconColor: "text-green-base",
     },
     {
-      icon: expenseIcon,
+      icon: ArrowDownCircle,
       label: "Despesas do mês",
       value: "R$ " + totals.expense.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      iconFilter: "filter-red",
+      iconColor: "text-red-base",
     },
   ]
 
@@ -166,7 +168,7 @@ export function Dashboard() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex flex-col gap-4 p-[25px]">
               <div className="flex items-center gap-3">
-                <img src={card.icon} alt="" className={cn("h-5 w-5", card.iconFilter)} />
+                <card.icon className={cn("h-5 w-5", card.iconColor)} />
                 <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
@@ -185,7 +187,7 @@ export function Dashboard() {
             <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Transações recentes</div>
             <Link to="/transactions" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
               Ver todas
-              <img src={chevronRightIcon} alt="" className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
@@ -194,7 +196,7 @@ export function Dashboard() {
                 <div key={item.id} className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20">
                   <div className="col-span-3 flex items-center gap-4">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
-                      <img src={item.icon} alt="" className="h-4 w-4" />
+                      <item.icon className={cn("h-4 w-4", "text-" + item.iconColor + "-dark")} />
                     </div>
                     <div>
                       <div className="font-medium text-gray-800">{item.title}</div>
@@ -208,11 +210,11 @@ export function Dashboard() {
                     <div className="text-sm font-semibold text-gray-800 whitespace-nowrap">
                       {item.amount}
                     </div>
-                    <img 
-                      src={item.amount.startsWith('+') ? incomeIcon : expenseIcon} 
-                      alt="" 
-                      className={cn("h-4 w-4", item.amount.startsWith('+') ? "filter-green" : "filter-red")} 
-                    />
+                    {item.type === "INCOME" ? (
+                      <ArrowUpCircle className="h-4 w-4 text-green-base" />
+                    ) : (
+                      <ArrowDownCircle className="h-4 w-4 text-red-base" />
+                    )}
                   </div>
                 </div>
               ))}
@@ -225,8 +227,8 @@ export function Dashboard() {
             <div className="flex items-center justify-center border-t border-gray-200 py-5">
               <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
-                  <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white rounded-lg h-10 px-6 text-sm font-medium">
-                    <img src={plusIcon} alt="" className="h-5 w-5 filter-white" />
+                  <Button variant="ghost" className="gap-1 text-sm font-medium text-[#1f6f43] hover:bg-green-light/50">
+                    <Plus className="h-5 w-5" />
                     Nova transação
                   </Button>
                 </DialogTrigger>
@@ -244,11 +246,11 @@ export function Dashboard() {
                   >
                     <TabsList className="grid w-full grid-cols-2">
                       <TabsTrigger value="expense" className="gap-2">
-                        <img src={expenseIcon} alt="" className="h-4 w-4" />
+                        <ArrowDownCircle className="h-4 w-4" />
                         Despesa
                       </TabsTrigger>
                       <TabsTrigger value="income" className="gap-2">
-                        <img src={incomeIcon} alt="" className="h-4 w-4" />
+                        <ArrowUpCircle className="h-4 w-4" />
                         Receita
                       </TabsTrigger>
                     </TabsList>
@@ -283,7 +285,7 @@ export function Dashboard() {
                                   })
                                 }
                               />
-                              <img src={calendarIcon} alt="" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                              <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
                             </div>
                           </PopoverTrigger>
                           <PopoverContent align="start" className="p-0">
@@ -372,7 +374,7 @@ export function Dashboard() {
             <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Categorias</div>
             <Link to="/categories" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
               Gerenciar
-              <img src={chevronRightIcon} alt="" className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </Link>
           </CardHeader>
           <CardContent className="p-6 space-y-5">
