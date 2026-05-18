@@ -188,17 +188,21 @@ export function Dashboard() {
           <CardContent className="p-0">
             <div className="divide-y divide-gray-200">
               {recentTransactions.map((item: any) => (
-                <div key={item.id} className="flex items-center gap-4 px-6 py-5 h-20">
-                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
-                    <img src={item.icon} alt="" className="h-4 w-4" />
+                <div key={item.id} className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20">
+                  <div className="col-span-3 flex items-center gap-4">
+                    <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
+                      <img src={item.icon} alt="" className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-gray-800">{item.title}</div>
+                      <div className="text-sm text-gray-500">{item.date}</div>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="font-medium text-gray-800">{item.title}</div>
-                    <div className="text-sm text-gray-500">{item.date}</div>
+                  <div className="col-span-1 flex justify-start">
+                    <TagPill label={item.tag} color={item.tagColor} />
                   </div>
-                  <TagPill label={item.tag} color={item.tagColor} />
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm font-semibold text-gray-800">
+                  <div className="col-span-2 flex items-center justify-end gap-2">
+                    <div className="text-sm font-semibold text-gray-800 whitespace-nowrap">
                       {item.amount}
                     </div>
                     <img 

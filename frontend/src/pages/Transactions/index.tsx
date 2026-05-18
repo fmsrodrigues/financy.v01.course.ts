@@ -417,12 +417,12 @@ export function Transactions() {
 
       <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
         <CardHeader className="pb-4 px-6 pt-6 border-b border-gray-200">
-          <div className="grid grid-cols-6 gap-4 text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
-            <span className="col-span-2">Descrição</span>
+          <div className="grid grid-cols-8 gap-4 text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
+            <span className="col-span-3">Descrição</span>
             <span>Data</span>
-            <span>Categoria</span>
+            <span className="col-span-1">Categoria</span>
             <span>Tipo</span>
-            <span className="text-right">Valor</span>
+            <span className="col-span-2 text-right">Valor</span>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -430,22 +430,24 @@ export function Transactions() {
             {tableRows.map((row: any) => (
                 <div
                   key={row.id}
-                  className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20 text-[14px]"
+                  className="grid grid-cols-8 items-center gap-4 px-6 py-5 h-20 text-[14px]"
                 >
-                  <div className="col-span-2 flex items-center gap-3">
+                  <div className="col-span-3 flex items-center gap-3">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + row.iconColor + "-light")}>
                       <img src={iconMap[row.icon] ?? marketIcon} alt="" className="h-4 w-4" />
                     </div>
                   <span className="font-medium text-gray-800">{row.title}</span>
                 </div>
                 <span className="text-gray-500">{row.date}</span>
-                <TagPill label={row.category} color={row.categoryColor} />
+                <div className="col-span-1 flex justify-start">
+                  <TagPill label={row.category} color={row.categoryColor} />
+                </div>
                 <TypeChip
                   type={row.type}
                   icon={row.type === "Entrada" ? incomeIcon : expenseIcon}
                 />
-                <div className="flex items-center justify-end gap-6">
-                  <span className="font-semibold text-gray-800">{row.amount}</span>
+                <div className="col-span-2 flex items-center justify-end gap-6">
+                  <span className="font-semibold text-gray-800 whitespace-nowrap">{row.amount}</span>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
