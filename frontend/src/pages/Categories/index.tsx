@@ -34,14 +34,13 @@ const iconOptions = Object.entries(iconMap).map(([key, Icon]) => ({
 })).filter(o => o.key !== 'tag') // Exclude 'tag' as it was just a fallback
 
 const colorOptions = [
+  { key: "green", preview: "bg-green-base" },
   { key: "blue", preview: "bg-blue-base" },
   { key: "purple", preview: "bg-purple-base" },
   { key: "pink", preview: "bg-pink-base" },
   { key: "red", preview: "bg-red-base" },
   { key: "orange", preview: "bg-orange-base" },
-  { key: "yellow", preview: "bg-yellow-base" },
-  { key: "green", preview: "bg-green-base" },
-  { key: "gray", preview: "bg-gray-500" },
+  { key: "yellow", preview: "bg-yellow-dark" },
 ]
 
 export function Categories() {
@@ -63,7 +62,7 @@ export function Categories() {
 
   const form = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
-    defaultValues: { name: "", description: "", color: "blue", icon: "briefcase-business" },
+    defaultValues: { name: "", description: "", color: "green", icon: "briefcase-business" },
   })
 
   const [editId, setEditId] = useState<string | null>(null)
@@ -137,7 +136,7 @@ export function Categories() {
         },
       })
       toast.success("Categoria criada com sucesso")
-      form.reset({ name: "", description: "", color: "blue", icon: "briefcase-business" })
+      form.reset({ name: "", description: "", color: "green", icon: "briefcase-business" })
       setIsCreateOpen(false)
     } catch (error) {
       toast.error("Falha ao criar categoria")
@@ -235,20 +234,20 @@ export function Categories() {
               </div>
               <div className="space-y-2">
                 <Label className="font-semibold text-gray-700">Cor</Label>
-                <div className="flex flex-col gap-2">
+                <div className="flex gap-2 w-full">
                   {colorOptions.map((color) => (
                     <button
                       key={color.key}
                       type="button"
                       className={cn(
-                        "h-10 w-full rounded-md border transition-all flex items-center justify-center bg-white",
+                        "h-10 flex-1 rounded-md border transition-all flex items-center justify-center bg-white p-1",
                         form.watch("color") === color.key
-                          ? "border-[#1f6f43] ring-1 ring-[#1f6f43]"
+                          ? "border-green-500 border-2"
                           : "border-gray-200"
                       )}
                       onClick={() => form.setValue("color", color.key, { shouldValidate: true })}
                     >
-                      <div className={cn("w-[calc(100%-8px)] h-6 rounded-sm", color.preview)} />
+                      <div className={cn("w-full h-full rounded-sm", color.preview)} />
                     </button>
                   ))}
                 </div>
@@ -367,20 +366,20 @@ export function Categories() {
                         </div>
                         <div className="space-y-2">
                           <Label className="font-semibold text-gray-700">Cor</Label>
-                          <div className="flex flex-col gap-2">
+                          <div className="flex gap-2 w-full">
                             {colorOptions.map((color) => (
                               <button
                                 key={color.key}
                                 type="button"
                                 className={cn(
-                                  "h-10 w-full rounded-md border transition-all flex items-center justify-center bg-white",
+                                  "h-10 flex-1 rounded-md border transition-all flex items-center justify-center bg-white p-1",
                                   editForm.watch("color") === color.key
-                                    ? "border-[#1f6f43] ring-1 ring-[#1f6f43]"
+                                    ? "border-green-500 border-2"
                                     : "border-gray-200"
                                 )}
                                 onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
                               >
-                                <div className={cn("w-[calc(100%-8px)] h-6 rounded-sm", color.preview)} />
+                                <div className={cn("w-full h-full rounded-sm", color.preview)} />
                               </button>
                             ))}
                           </div>
