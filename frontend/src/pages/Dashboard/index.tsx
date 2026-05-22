@@ -36,7 +36,9 @@ export function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
-  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
+  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
+    variables: { page: 1, pageSize: 1000 } // Get all for total calculation, but we'll show only 5
+  })
   
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
     refetchQueries: [{ query: LIST_TRANSACTIONS }],
@@ -86,7 +88,7 @@ export function Dashboard() {
     }
   }
 
-  const transactions = transactionsData?.listTransactions ?? []
+  const transactions = transactionsData?.listTransactions?.items ?? []
   
   const recentTransactions = transactions.slice(0, 5).map((item: any) => ({
     id: item.id,

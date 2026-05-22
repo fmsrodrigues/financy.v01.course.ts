@@ -33,17 +33,7 @@ export class TransactionService {
     return where
   }
 
-  async list(userId: string, filters?: TransactionFilterInput) {
-    const where = this.buildWhere(userId, filters)
-
-    return prismaClient.transaction.findMany({
-      where,
-      orderBy: { date: 'desc' },
-      include: { category: true },
-    })
-  }
-
-  async listPage(userId: string, page: number, pageSize: number, filters?: TransactionFilterInput) {
+  async list(userId: string, page: number = 1, pageSize: number = 10, filters?: TransactionFilterInput) {
     const where = this.buildWhere(userId, filters)
     const safePage = Number.isFinite(page) && page > 0 ? page : 1
     const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 10

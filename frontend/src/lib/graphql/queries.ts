@@ -50,19 +50,24 @@ export const LIST_CATEGORIES = gql`
 `
 
 export const LIST_TRANSACTIONS = gql`
-  query ListTransactions($filters: TransactionFilterInput) {
-    listTransactions(filters: $filters) {
-      id
-      amount
-      type
-      description
-      date
-      category {
+  query ListTransactions($page: Float, $pageSize: Float, $filters: TransactionFilterInput) {
+    listTransactions(page: $page, pageSize: $pageSize, filters: $filters) {
+      items {
         id
-        name
-        color
-        icon
+        amount
+        type
+        description
+        date
+        category {
+          id
+          name
+          color
+          icon
+        }
       }
+      total
+      page
+      pageSize
     }
   }
 `

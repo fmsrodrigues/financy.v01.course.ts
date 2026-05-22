@@ -42,11 +42,15 @@ import { transactionSchema } from "@/lib/forms"
 import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+const PAGE_SIZE = 10
+
 export function Transactions() {
   const [search, setSearch] = useState("")
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
   const [periodFilter, setPeriodFilter] = useState<string>("")
+  const [page, setPage] = useState(1)
+  
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isCreateDatePickerOpen, setIsCreateDatePickerOpen] = useState(false)
   const [isEditDatePickerOpen, setIsEditDatePickerOpen] = useState(false)
@@ -65,20 +69,25 @@ export function Transactions() {
     }
   }, [search, typeFilter, categoryFilter, periodFilter])
 
-  const { data } = useQuery(LIST_TRANSACTIONS, {
+  const { data, loading } = useQuery(LIST_TRANSACTIONS, {
     variables: {
+      page,
+      pageSize: PAGE_SIZE,
       filters,
     },
   })
-  const { data: allTransactionsData } = useQuery(LIST_TRANSACTIONS)
+  
+  const { data: allTransactionsData } = useQuery(LIST_TRANSACTIONS, {
+    variables: { page: 1, pageSize: 1000 }
+  })
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
   
   const [deleteTransaction] = useMutation(DELETE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS }, { query: LIST_TRANSACTIONS, variables: { filters } }],
+    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } }],
     awaitRefetchQueries: true,
   })
   const [updateTransaction] = useMutation(UPDATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS }, { query: LIST_TRANSACTIONS, variables: { filters } }],
+    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } }],
     awaitRefetchQueries: true,
   })
 
@@ -105,7 +114,7 @@ export function Transactions() {
   })
 
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS }, { query: LIST_TRANSACTIONS, variables: { filters } }],
+    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: PAGE_SIZE, filters } }],
     awaitRefetchQueries: true,
   })
 
@@ -118,8 +127,9 @@ export function Transactions() {
     }
   }
 
+  const transactionsResponse = data?.listTransactions
   const tableRows =
-    data?.listTransactions?.map((item: any) => ({
+    transactionsResponse?.items?.map((item: any) => ({
       id: item.id,
       title: item.description || "Transação",
       date: new Date(item.date).toLocaleDateString("pt-BR"),
@@ -131,6 +141,28 @@ export function Transactions() {
       iconColor: item.category?.color ?? "green",
       categoryId: item.category?.id,
     })) ?? []
+
+  const totalResults = transactionsResponse?.total ?? 0
+  const totalPages = Math.ceil(totalResults / PAGE_SIZE)
+  const startItem = totalResults > 0 ? (page - 1) * PAGE_SIZE + 1 : 0
+  const endItem = Math.min(page * PAGE_SIZE, totalResults)
+
+  const paginationButtons = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1)
+    }
+
+    const middle = []
+    if (page <= 3) {
+      middle.push(2, 3, 4)
+    } else if (page >= totalPages - 2) {
+      middle.push(totalPages - 3, totalPages - 2, totalPages - 1)
+    } else {
+      middle.push(page - 1, page, page + 1)
+    }
+
+    return [1, ...middle, totalPages]
+  }, [page, totalPages])
 
   const openEdit = (row: any) => {
     setEditId(row.id)
@@ -190,9 +222,15 @@ export function Transactions() {
       toast.success("Transação criada")
       createForm.reset()
       setIsCreateOpen(false)
+      setPage(1) // Go to first page to see new transaction
     } catch {
       toast.error("Falha ao criar transação")
     }
+  }
+
+  const handleFilterChange = (setter: (v: string) => void, value: string) => {
+    setter(value)
+    setPage(1)
   }
 
   return (
@@ -247,7 +285,7 @@ export function Transactions() {
                 <Label htmlFor="create-description" className="font-semibold text-gray-700">Descrição</Label>
                 <Input
                   id="create-description"
-                  placeholder="Ex. Almoço no restaurante"
+                  placeholder="Ex. Pagamento de Salário"
                   {...createForm.register("description")}
                 />
                 {createForm.formState.errors.description && (
@@ -361,13 +399,13 @@ export function Transactions() {
                   placeholder="Buscar por descrição"
                   className="pl-10 h-11 border-gray-200"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => handleFilterChange(setSearch, event.target.value)}
                 />
               </div>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-700">Tipo</label>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <Select value={typeFilter} onValueChange={(v) => handleFilterChange(setTypeFilter, v)}>
                   <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Todos" />
                   </SelectTrigger>
@@ -380,7 +418,7 @@ export function Transactions() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-700">Categoria</label>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <Select value={categoryFilter} onValueChange={(v) => handleFilterChange(setCategoryFilter, v)}>
                   <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Todas" />
                   </SelectTrigger>
@@ -396,7 +434,7 @@ export function Transactions() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-700">Período</label>
-              <Select value={periodFilter || "all"} onValueChange={(value) => setPeriodFilter(value === "all" ? "" : value)}>
+              <Select value={periodFilter || "all"} onValueChange={(value) => handleFilterChange(setPeriodFilter, value === "all" ? "" : value)}>
                   <SelectTrigger className="h-11 border-gray-200">
                     <SelectValue placeholder="Período" />
                   </SelectTrigger>
@@ -404,7 +442,7 @@ export function Transactions() {
                   <SelectItem value="all">Todos</SelectItem>
                   {Array.from(
                     new Set(
-                      (allTransactionsData?.listTransactions ?? []).map((item: any) =>
+                      (allTransactionsData?.listTransactions?.items ?? []).map((item: any) =>
                         new Date(item.date).toISOString().slice(0, 7)
                       )
                     )
@@ -440,7 +478,12 @@ export function Transactions() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="divide-y divide-gray-200">
+          <div className="divide-y divide-gray-200 relative min-h-[400px]">
+            {loading && (
+              <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              </div>
+            )}
             {tableRows.map((row: any) => (
                 <div
                   key={row.id}
@@ -617,7 +660,7 @@ export function Transactions() {
                 </div>
               </div>
             ))}
-            {tableRows.length === 0 && (
+            {tableRows.length === 0 && !loading && (
               <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
                 Nenhuma transação cadastrada
               </div>
@@ -626,13 +669,43 @@ export function Transactions() {
         </CardContent>
         <div className="flex items-center justify-between px-6 py-5 border-t border-gray-200 text-sm text-gray-500 font-medium">
           <div className="text-gray-600">
-            {tableRows.length > 0 ? `1 a ${tableRows.length} | ${tableRows.length} resultados` : "0 resultados"}
+            {totalResults > 0 ? `${startItem} a ${endItem} | ${totalResults} resultados` : "0 resultados"}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" disabled>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-8 w-8 bg-white border-gray-200" 
+              disabled={page === 1 || loading}
+              onClick={() => setPage(p => p - 1)}
+            >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" disabled>
+            
+            {paginationButtons.map((p) => (
+              <Button
+                key={p}
+                variant={page === p ? "default" : "outline"}
+                className={cn(
+                  "h-8 w-8 text-xs font-bold transition-all",
+                  page === p 
+                    ? "bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white border-transparent" 
+                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                )}
+                onClick={() => setPage(p)}
+                disabled={loading}
+              >
+                {p}
+              </Button>
+            ))}
+
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-8 w-8 bg-white border-gray-200" 
+              disabled={page === totalPages || totalPages === 0 || loading}
+              onClick={() => setPage(p => p + 1)}
+            >
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

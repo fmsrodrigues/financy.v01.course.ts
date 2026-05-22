@@ -9,24 +9,15 @@ import { TransactionService } from '../services/transaction.service'
 export class TransactionResolver {
   private transactionService = new TransactionService()
 
-  @Query(() => [TransactionModel])
-  @UseMiddleware(IsAuth)
-  async listTransactions(
-    @Ctx() context: GraphqlContext,
-    @Arg('filters', () => TransactionFilterInput, { nullable: true }) filters?: TransactionFilterInput
-  ): Promise<TransactionModel[]> {
-    return this.transactionService.list(context.userId as string, filters)
-  }
-
   @Query(() => TransactionPage)
   @UseMiddleware(IsAuth)
-  async listTransactionsPage(
+  async listTransactions(
     @Ctx() context: GraphqlContext,
     @Arg('page', () => Number, { defaultValue: 1 }) page: number,
     @Arg('pageSize', () => Number, { defaultValue: 10 }) pageSize: number,
     @Arg('filters', () => TransactionFilterInput, { nullable: true }) filters?: TransactionFilterInput
   ): Promise<TransactionPage> {
-    return this.transactionService.listPage(context.userId as string, page, pageSize, filters)
+    return this.transactionService.list(context.userId as string, page, pageSize, filters)
   }
 
   @Mutation(() => TransactionModel)

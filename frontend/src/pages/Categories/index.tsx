@@ -45,7 +45,9 @@ const colorOptions = [
 
 export function Categories() {
   const { data } = useQuery(LIST_CATEGORIES)
-  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS)
+  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
+    variables: { page: 1, pageSize: 1000 }
+  })
   
   const [createCategory] = useMutation(CREATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }],
@@ -73,7 +75,7 @@ export function Categories() {
     defaultValues: { name: "", description: "", color: "", icon: "" },
   })
 
-  const transactions = transactionsData?.listTransactions ?? []
+  const transactions = transactionsData?.listTransactions?.items ?? []
   
   const categories = data?.listCategories?.length
     ? data.listCategories.map(

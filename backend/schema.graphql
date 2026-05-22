@@ -60,8 +60,7 @@ type Mutation {
 
 type Query {
   listCategories: [CategoryModel!]!
-  listTransactions(filters: TransactionFilterInput): [TransactionModel!]!
-  listTransactionsPage(filters: TransactionFilterInput, page: Float! = 1, pageSize: Float! = 10): TransactionPage!
+  listTransactions(filters: TransactionFilterInput, page: Float! = 1, pageSize: Float! = 10): TransactionPage!
 }
 
 input RefreshTokenInput {
