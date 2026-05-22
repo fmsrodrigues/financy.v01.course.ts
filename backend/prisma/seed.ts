@@ -3,90 +3,93 @@ import { hashPassword } from '../src/utils/hash'
 import { TRANSACTION_TYPES } from '../src/utils/transaction-type'
 
 async function main() {
-  const password = await hashPassword('password123')
+  const password = await hashPassword('123456789')
 
-  const user = await prismaClient.user.upsert({
-    where: { email: 'demo@financy.local' },
-    update: {},
-    create: {
-      name: 'Demo User',
-      email: 'demo@financy.local',
-      password,
-    },
-  })
+  // Clean existing data to ensure a fresh start
+  console.log('Cleaning existing data...')
+  await prismaClient.transaction.deleteMany()
+  await prismaClient.category.deleteMany()
+  await prismaClient.refreshToken.deleteMany()
+  await prismaClient.user.deleteMany()
 
-  const [food, salary, travel] = await Promise.all([
-    prismaClient.category.upsert({
-      where: { id: `${user.id}-food` },
-      update: {},
-      create: {
-        id: `${user.id}-food`,
-        name: 'Food',
-        description: 'Meals and groceries',
-        color: 'blue',
-        icon: 'utensils',
-        userId: user.id,
-      },
-    }),
-    prismaClient.category.upsert({
-      where: { id: `${user.id}-salary` },
-      update: {},
-      create: {
-        id: `${user.id}-salary`,
-        name: 'Salary',
-        description: 'Income and bonuses',
-        color: 'green',
-        icon: 'piggy-bank',
-        userId: user.id,
-      },
-    }),
-    prismaClient.category.upsert({
-      where: { id: `${user.id}-travel` },
-      update: {},
-      create: {
-        id: `${user.id}-travel`,
-        name: 'Travel',
-        description: 'Transportation expenses',
-        color: 'purple',
-        icon: 'car-front',
-        userId: user.id,
-      },
-    }),
-  ])
+  const users = [
+    { name: 'John Doe', email: 'johndoe@test.com' },
+    { name: 'Jane Doe', email: 'janedoe@test.com' },
+  ]
 
-  await prismaClient.transaction.createMany({
-    data: [
-      {
-        amount: 4500,
-        type: TRANSACTION_TYPES.income,
-        description: 'Monthly salary',
-        date: new Date(),
-        userId: user.id,
-        categoryId: salary.id,
+  const categoryConfigs = [
+    { name: 'Trabalho', color: 'green', icon: 'briefcase-business', description: 'Salário e rendas extras' },
+    { name: 'Transporte', color: 'blue', icon: 'car-front', description: 'Combustível e passagens' },
+    { name: 'Saúde', color: 'red', icon: 'heart-pulse', description: 'Farmácia e consultas' },
+    { name: 'Educação', color: 'purple', icon: 'book-open', description: 'Cursos e materiais' },
+    { name: 'Lazer', color: 'pink', icon: 'ticket', description: 'Cinema e viagens' },
+    { name: 'Compras', color: 'orange', icon: 'shopping-cart', description: 'Eletrônicos e roupas' },
+    { name: 'Casa', color: 'yellow', icon: 'house', description: 'Aluguel e contas' },
+    { name: 'Alimentação', color: 'green', icon: 'utensils', description: 'Restaurantes e mercado' },
+    { name: 'Outros', color: 'gray', icon: 'tag', description: 'Despesas diversas' },
+  ]
+
+  const distribution = [15, 10, 8, 5, 4, 3, 2, 2, 1] // 50 items
+
+  for (const userConfig of users) {
+    const user = await prismaClient.user.create({
+      data: {
+        ...userConfig,
+        password,
       },
-      {
-        amount: 38.5,
-        type: TRANSACTION_TYPES.expense,
-        description: 'Lunch',
-        date: new Date(),
-        userId: user.id,
-        categoryId: food.id,
-      },
-      {
-        amount: 120.75,
-        type: TRANSACTION_TYPES.expense,
-        description: 'Taxi',
-        date: new Date(),
-        userId: user.id,
-        categoryId: travel.id,
-      },
-    ],
-    skipDuplicates: true,
-  })
+    })
+
+    console.log(`Created user: ${user.email}`)
+
+    const categories = []
+    for (const catConfig of categoryConfigs) {
+      const category = await prismaClient.category.create({
+        data: {
+          ...catConfig,
+          userId: user.id,
+        },
+      })
+      categories.push(category)
+    }
+
+    console.log(`Created 9 categories for ${user.email}`)
+
+    const transactionsData = []
+    let totalItems = 0
+
+    for (let i = 0; i < categories.length; i++) {
+      const count = distribution[i]
+      const category = categories[i]
+
+      for (let j = 0; j < count; j++) {
+        const isIncome = category.name === 'Trabalho' || (category.name === 'Outros' && j % 3 === 0)
+        const type = isIncome ? TRANSACTION_TYPES.income : TRANSACTION_TYPES.expense
+        const baseAmount = isIncome ? 1000 : 10
+        const amount = Math.floor(Math.random() * baseAmount) + 50.5
+
+        transactionsData.push({
+          amount,
+          type,
+          description: `${category.name} transaction ${j + 1}`,
+          date: new Date(Date.now() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000), // Random date in last 30 days
+          userId: user.id,
+          categoryId: category.id,
+        })
+        totalItems++
+      }
+    }
+
+    await prismaClient.transaction.createMany({
+      data: transactionsData,
+    })
+
+    console.log(`Created ${totalItems} transactions for ${user.email}`)
+  }
 }
 
 main()
   .then(async () => {
+    console.log('Seed completed successfully')
     await prismaClient.$disconnect()
   })
   .catch(async (error) => {
