@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/stores/auth"
+import { apolloClient } from "@/lib/graphql/apollo"
 
 export function Profile() {
   const { user, logout } = useAuthStore()
@@ -17,6 +18,11 @@ export function Profile() {
         .join("")
         .toUpperCase()
     : "CT"
+
+  const handleLogout = async () => {
+    await apolloClient.clearStore()
+    logout()
+  }
 
   return (
     <div className="flex items-center justify-center">
@@ -61,7 +67,7 @@ export function Profile() {
           <Button className="w-full" disabled>
             Salvar alteracoes
           </Button>
-          <Button variant="outline" className="w-full gap-2 text-red-600" onClick={logout}>
+          <Button variant="outline" className="w-full gap-2 text-red-600" onClick={handleLogout}>
             <img src={logOutIcon} alt="" className="h-4 w-4" />
             Sair da conta
           </Button>

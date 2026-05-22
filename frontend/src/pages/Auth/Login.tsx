@@ -1,8 +1,8 @@
+import { useState } from "react"
 import logo from "@/assets/Logo.svg"
 import mailIcon from "@/assets/mail.svg"
 import lockIcon from "@/assets/lock.svg"
-import eyeIcon from "@/assets/eye.svg"
-import userPlusIcon from "@/assets/user-round-plus.svg"
+import { Eye, EyeOff, UserPlus } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -19,6 +19,7 @@ import { loginSchema } from "@/lib/forms"
 import { z } from "zod"
 
 export function Login() {
+  const [showPassword, setShowPassword] = useState(false)
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -87,16 +88,21 @@ export function Login() {
                 />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="Digite sua senha"
                   className="pl-9 pr-9"
                   {...form.register("password")}
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 focus:outline-none"
+                  onClick={() => setShowPassword(!showPassword)}
                 >
-                  <img src={eyeIcon} alt="" className="h-4 w-4 opacity-60" />
+                  {showPassword ? (
+                    <Eye className="h-4 w-4 text-gray-500" />
+                  ) : (
+                    <EyeOff className="h-4 w-4 text-gray-500" />
+                  )}
                 </button>
               </div>
               {form.formState.errors.password && (
@@ -108,7 +114,7 @@ export function Login() {
                 <Checkbox />
                 Lembrar-me
               </label>
-              <Link to="#" className="text-sm text-primary">
+              <Link to="#" className="text-sm text-primary font-semibold">
                 Recuperar senha
               </Link>
             </div>
@@ -122,9 +128,9 @@ export function Login() {
             <div className="h-px flex-1 bg-gray-200" />
           </div>
           <div className="text-center text-sm text-gray-500">Ainda nao tem uma conta?</div>
-          <Button variant="outline" className="w-full gap-2" asChild>
+          <Button variant="outline" className="w-full gap-2 bg-white" asChild>
             <Link to="/signup">
-              <img src={userPlusIcon} alt="" className="h-4 w-4" />
+              <UserPlus className="h-4 w-4" />
               Criar conta
             </Link>
           </Button>

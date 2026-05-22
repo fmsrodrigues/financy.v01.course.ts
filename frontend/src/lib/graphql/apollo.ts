@@ -1,4 +1,4 @@
-import { ApolloClient, InMemoryCache, createHttpLink, from } from "@apollo/client"
+import { ApolloClient, InMemoryCache, createHttpLink, from, Observable } from "@apollo/client"
 import { onError } from "@apollo/client/link/error"
 import { useAuthStore } from "@/stores/auth"
 import { setContext } from "@apollo/client/link/context"
@@ -8,8 +8,7 @@ const httpLink = createHttpLink({
 })
 
 const authLink = setContext((_, { headers }) => {
-  const raw = localStorage.getItem("financy:auth")
-  const token = raw ? JSON.parse(raw).token : undefined
+  const { token } = useAuthStore.getState()
   return {
     headers: {
       ...headers,
@@ -18,19 +17,82 @@ const authLink = setContext((_, { headers }) => {
   }
 })
 
-const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
+let isRefreshing = false
+let pendingRequests: any[] = []
+
+const resolvePendingRequests = (token: string | null) => {
+  pendingRequests.map((callback) => callback(token))
+  pendingRequests = []
+}
+
+const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach((error) => {
-      console.error("[GraphQL error]", {
-        message: error.message,
-        locations: error.locations,
-        path: error.path,
-        operation: operation.operationName,
-      })
+    for (const error of graphQLErrors) {
       if (error.message === "User not authenticated" || error.message === "Invalid token") {
-        useAuthStore.getState().logout()
+        const { refreshToken, logout, setTokens } = useAuthStore.getState()
+
+        if (!refreshToken) {
+          logout()
+          return
+        }
+
+        if (!isRefreshing) {
+          isRefreshing = true
+
+          fetch(import.meta.env.VITE_BACKEND_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: `
+                mutation RefreshToken($data: RefreshTokenInput!) {
+                  refreshToken(data: $data) {
+                    token
+                    refreshToken
+                  }
+                }
+              `,
+              variables: { data: { refreshToken } },
+            }),
+          })
+            .then((res) => res.json())
+            .then((result) => {
+              const data = result.data?.refreshToken
+              if (data) {
+                setTokens(data)
+                resolvePendingRequests(data.token)
+              } else {
+                apolloClient.clearStore()
+                logout()
+                resolvePendingRequests(null)
+              }
+            })
+            .catch(() => {
+              apolloClient.clearStore()
+              logout()
+              resolvePendingRequests(null)
+            })
+            .finally(() => {
+              isRefreshing = false
+            })
+        }
+
+        return new Observable((observer) => {
+          pendingRequests.push((token: string | null) => {
+            if (token) {
+              operation.setContext(({ headers = {} }: any) => ({
+                headers: {
+                  ...headers,
+                  authorization: "Bearer " + token,
+                },
+              }))
+              forward(operation).subscribe(observer)
+            } else {
+              observer.error(error)
+            }
+          })
+        })
       }
-    })
+    }
   }
 
   if (networkError) {

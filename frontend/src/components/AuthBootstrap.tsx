@@ -3,6 +3,8 @@ import { useMutation } from "@apollo/client/react"
 import { REFRESH_MUTATION } from "@/lib/graphql/queries"
 import { useAuthStore } from "@/stores/auth"
 
+import { apolloClient } from "@/lib/graphql/apollo"
+
 export function AuthBootstrap() {
   const { token, refreshToken, setTokens, logout } = useAuthStore()
   const [refresh] = useMutation(REFRESH_MUTATION)
@@ -18,6 +20,7 @@ export function AuthBootstrap() {
             setTokens(result.data.refreshToken)
           }
         } catch {
+          await apolloClient.clearStore()
           logout()
         }
       }

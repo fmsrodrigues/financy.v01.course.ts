@@ -232,32 +232,40 @@ export function Dashboard() {
                     Nova transação
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-xl">
+                <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
                   <DialogHeader>
-                    <DialogTitle>Nova transação</DialogTitle>
-                    <DialogDescription>
+                    <DialogTitle className="text-xl font-bold">Nova transação</DialogTitle>
+                    <DialogDescription className="text-gray-500">
                       Registre sua despesa ou receita
                     </DialogDescription>
                   </DialogHeader>
+                  
                   <Tabs
                     defaultValue="expense"
-                    className="mt-2"
+                    className="mt-6"
                     onValueChange={(value) => form.setValue("type", value as "income" | "expense")}
                   >
-                    <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="expense" className="gap-2">
-                        <ArrowDownCircle className="h-4 w-4" />
+                    <TabsList className="grid w-full grid-cols-2 bg-white border border-gray-200 h-14 p-1 rounded-xl">
+                      <TabsTrigger 
+                        value="expense" 
+                        className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-red-500 data-[state=active]:border-2 data-[state=active]:text-red-500 text-gray-400 group data-[state=active]:bg-white"
+                      >
+                        <ArrowDownCircle className="h-5 w-5 group-data-[state=active]:text-red-500 text-gray-300" />
                         Despesa
                       </TabsTrigger>
-                      <TabsTrigger value="income" className="gap-2">
-                        <ArrowUpCircle className="h-4 w-4" />
+                      <TabsTrigger 
+                        value="income" 
+                        className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-green-500 data-[state=active]:border-2 data-[state=active]:text-green-500 text-gray-400 group data-[state=active]:bg-white"
+                      >
+                        <ArrowUpCircle className="h-5 w-5 group-data-[state=active]:text-green-500 text-gray-300" />
                         Receita
                       </TabsTrigger>
                     </TabsList>
                   </Tabs>
-                  <div className="space-y-4">
+
+                  <div className="space-y-6 mt-8">
                     <div className="space-y-2">
-                      <Label htmlFor="description">Descrição</Label>
+                      <Label htmlFor="description" className="font-semibold text-gray-700">Descrição</Label>
                       <Input
                         id="description"
                         placeholder="Ex. Almoço no restaurante"
@@ -269,9 +277,10 @@ export function Dashboard() {
                         </p>
                       )}
                     </div>
+                    
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="date">Data</Label>
+                        <Label htmlFor="date" className="font-semibold text-gray-700">Data</Label>
                         <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
                           <PopoverTrigger asChild>
                             <div className="relative">
@@ -309,17 +318,21 @@ export function Dashboard() {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="amount">Valor</Label>
-                        <Input
-                          id="amount"
-                          placeholder="0,00"
-                          value={form.watch("amount")}
-                          onChange={(event) =>
-                            form.setValue("amount", formatCurrencyInput(event.target.value), {
-                              shouldValidate: true,
-                            })
-                          }
-                        />
+                        <Label htmlFor="amount" className="font-semibold text-gray-700">Valor</Label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">R$</span>
+                          <Input
+                            id="amount"
+                            placeholder="0,00"
+                            className="pl-9"
+                            value={form.watch("amount")}
+                            onChange={(event) =>
+                              form.setValue("amount", formatCurrencyInput(event.target.value), {
+                                shouldValidate: true,
+                              })
+                            }
+                          />
+                        </div>
                         {form.formState.errors.amount && (
                           <p className="text-xs text-red-500">
                             {form.formState.errors.amount.message}
@@ -327,8 +340,9 @@ export function Dashboard() {
                         )}
                       </div>
                     </div>
+                    
                     <div className="space-y-2">
-                      <Label>Categoria</Label>
+                      <Label className="font-semibold text-gray-700">Categoria</Label>
                       <Select onValueChange={(value) => form.setValue("categoryId", value)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione" />
@@ -347,16 +361,10 @@ export function Dashboard() {
                         </p>
                       )}
                     </div>
-                    <div className="flex gap-3 pt-2">
+                    
+                    <div className="pt-2">
                       <Button 
-                        variant="outline" 
-                        className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
-                        onClick={() => setIsCreateOpen(false)}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button 
-                        className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
+                        className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
                         onClick={form.handleSubmit(handleCreateTransaction)}
                       >
                         Salvar

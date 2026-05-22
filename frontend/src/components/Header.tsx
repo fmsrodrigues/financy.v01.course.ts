@@ -8,41 +8,41 @@ export function Header() {
 
   return (
     <header className="w-full border-b border-gray-200 bg-white">
-      <div className="mx-auto max-w-[1280px] px-12 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-12">
+      <div className="mx-auto max-w-[1280px] px-12 py-4 grid grid-cols-3 items-center">
+        <div className="flex items-center">
           <NavLink to="/">
             <img src={logo} alt="Financy" className="h-6" />
           </NavLink>
-          
-          <nav className="flex items-center gap-8 text-sm">
-            <NavLink
-              to="/"
-              className={({ isActive }) =>
-                isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
-              }
-            >
-              Dashboard
-            </NavLink>
-            <NavLink
-              to="/transactions"
-              className={({ isActive }) =>
-                isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
-              }
-            >
-              Transações
-            </NavLink>
-            <NavLink
-              to="/categories"
-              className={({ isActive }) =>
-                isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
-              }
-            >
-              Categorias
-            </NavLink>
-          </nav>
         </div>
+          
+        <nav className="flex items-center gap-8 text-sm justify-center">
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
+            }
+          >
+            Dashboard
+          </NavLink>
+          <NavLink
+            to="/transactions"
+            className={({ isActive }) =>
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
+            }
+          >
+            Transações
+          </NavLink>
+          <NavLink
+            to="/categories"
+            className={({ isActive }) =>
+              isActive ? "text-[#1f6f43] font-semibold" : "text-gray-600 font-medium"
+            }
+          >
+            Categorias
+          </NavLink>
+        </nav>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center justify-end gap-6">
           <NavLink to="/profile" className="flex items-center">
             <Avatar className="h-9 w-9">
               <AvatarFallback className="bg-gray-300 text-gray-800 text-sm font-medium">
