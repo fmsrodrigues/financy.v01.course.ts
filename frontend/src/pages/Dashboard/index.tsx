@@ -151,7 +151,9 @@ export function Dashboard() {
   const categorySummary = (categoriesData?.listCategories ?? []).map(
     (category: { id: string; name: string; color: string }) => {
       const categoryTransactions = transactions.filter((item: any) => item.category?.id === category.id)
-      const total = categoryTransactions.reduce((sum: number, item: any) => sum + Number(item.amount), 0)
+      const total = categoryTransactions.reduce((sum: number, item: any) => {
+        return item.type === "INCOME" ? sum + Number(item.amount) : sum - Number(item.amount)
+      }, 0)
       return {
         label: category.name,
         color: category.color,
