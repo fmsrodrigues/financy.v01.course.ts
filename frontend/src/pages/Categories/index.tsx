@@ -8,7 +8,11 @@ import {
   Plus, 
   Trash2, 
   SquarePen, 
-  Tag as TagIcon
+  Tag as TagIcon,
+  Activity,
+  User,
+  Mail,
+  LogOut
 } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -22,44 +26,12 @@ import { CREATE_CATEGORY, DELETE_CATEGORY, LIST_CATEGORIES, UPDATE_CATEGORY, LIS
 import { categorySchema } from "@/lib/forms"
 import { cn } from "@/lib/utils"
 
-import tagIconAsset from "@/assets/tag.svg"
 import statsIcon from "@/assets/arrow-up-down.svg"
-import utensilsIcon from "@/assets/utensils.svg"
-import utensilsIconAsset from "@/assets/utensils.svg"
-import carIconAsset from "@/assets/car-front.svg"
-import heartIconAsset from "@/assets/heart-pulse.svg"
-import piggyIconAsset from "@/assets/piggy-bank.svg"
-import marketIconAsset from "@/assets/shopping-cart.svg"
-import ticketIconAsset from "@/assets/ticket.svg"
-import houseIconAsset from "@/assets/house.svg"
-import briefcaseIconAsset from "@/assets/briefcase-business.svg"
-import bookIconAsset from "@/assets/book-open.svg"
-import baggageIconAsset from "@/assets/baggage-claim.svg"
-import dumbbellIconAsset from "@/assets/dumbbell.svg"
-import giftIconAsset from "@/assets/gift.svg"
-import mailboxIconAsset from "@/assets/mailbox.svg"
-import pawIconAsset from "@/assets/paw-print.svg"
-import toolIconAsset from "@/assets/tool-case.svg"
-
-const summaryCardConfig = [
-  {
-    icon: TagIcon,
-    label: "Total de categorias",
-  },
-  {
-    icon: statsIcon, // Keep as asset until we find better lucide replacement for this specific one if needed
-    label: "Total de transações",
-  },
-  {
-    icon: TagIcon,
-    label: "Categoria mais utilizada",
-  },
-]
 
 const iconOptions = Object.entries(iconMap).map(([key, Icon]) => ({
   key,
   Icon
-}))
+})).filter(o => o.key !== 'tag') // Exclude 'tag' as it was just a fallback
 
 const colorOptions = [
   { key: "blue", preview: "bg-blue-base" },
@@ -91,7 +63,7 @@ export function Categories() {
 
   const form = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
-    defaultValues: { name: "", description: "", color: "blue", icon: "tag" },
+    defaultValues: { name: "", description: "", color: "blue", icon: "briefcase-business" },
   })
 
   const [editId, setEditId] = useState<string | null>(null)
@@ -122,7 +94,7 @@ export function Categories() {
             color: category.color,
             Icon: iconMap[category.icon] || TagIcon,
             iconKey: category.icon,
-            count: count + " itens",
+            count: count === 1 ? "1 item" : count + " itens",
             countNum: count
           }
         }
@@ -133,20 +105,22 @@ export function Categories() {
 
   const summaryCards = [
     {
-      icon: summaryCardConfig[0].icon,
-      label: summaryCardConfig[0].label,
+      icon: TagIcon,
+      label: "Total de categorias",
       value: String(categories.length),
+      iconColor: "text-green-base"
     },
     {
-      icon: statsIcon,
-      isAsset: true,
-      label: summaryCardConfig[1].label,
+      icon: Activity,
+      label: "Total de transações",
       value: String(transactions.length),
+      iconColor: "text-purple-600"
     },
     {
-      icon: topCategory?.Icon ?? summaryCardConfig[2].icon,
-      label: summaryCardConfig[2].label,
+      icon: topCategory?.Icon ?? TagIcon,
+      label: "Categoria mais utilizada",
       value: topCategory?.title ?? "-",
+      iconColor: topCategory ? "text-" + topCategory.color + "-base" : "text-gray-400"
     },
   ]
 
@@ -163,7 +137,7 @@ export function Categories() {
         },
       })
       toast.success("Categoria criada com sucesso")
-      form.reset({ name: "", description: "", color: "blue", icon: "tag" })
+      form.reset({ name: "", description: "", color: "blue", icon: "briefcase-business" })
       setIsCreateOpen(false)
     } catch (error) {
       toast.error("Falha ao criar categoria")
@@ -217,28 +191,27 @@ export function Categories() {
               Nova categoria
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-xl">
+          <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
             <DialogHeader>
-              <DialogTitle>Nova categoria</DialogTitle>
-              <DialogDescription>
+              <DialogTitle className="text-xl font-bold">Nova categoria</DialogTitle>
+              <DialogDescription className="text-gray-500">
                 Organize suas transações com categorias
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            <div className="space-y-6 mt-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Título</Label>
+                <Label htmlFor="title" className="font-semibold text-gray-700">Título</Label>
                 <Input id="title" placeholder="Ex. Alimentação" {...form.register("name")} />
                 {form.formState.errors.name && (
                   <p className="text-xs text-red-500">{form.formState.errors.name.message}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Descrição</Label>
-                <Input id="description" placeholder="Ex. Despesas com restaurantes e delivery" {...form.register("description")} />
-                <p className="text-xs text-gray-400">Opcional</p>
+                <Label htmlFor="description" className="font-semibold text-gray-700">Descrição</Label>
+                <Input id="description" placeholder="Descrição da categoria" {...form.register("description")} />
               </div>
               <div className="space-y-2">
-                <Label>Ícone</Label>
+                <Label className="font-semibold text-gray-700">Ícone</Label>
                 <div className="grid grid-cols-8 gap-2">
                       {iconOptions.map((item) => (
                         <button
@@ -261,38 +234,31 @@ export function Categories() {
                 )}
               </div>
               <div className="space-y-2">
-                <Label>Cor</Label>
-                <div className="flex flex-wrap gap-2">
+                <Label className="font-semibold text-gray-700">Cor</Label>
+                <div className="flex flex-col gap-2">
                   {colorOptions.map((color) => (
                     <button
                       key={color.key}
                       type="button"
                       className={cn(
-                        "h-8 w-8 rounded-md border transition-all",
+                        "h-10 w-full rounded-md border transition-all flex items-center justify-center bg-white",
                         form.watch("color") === color.key
-                          ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
-                          : "border-transparent hover:scale-110",
-                        color.preview
+                          ? "border-[#1f6f43] ring-1 ring-[#1f6f43]"
+                          : "border-gray-200"
                       )}
                       onClick={() => form.setValue("color", color.key, { shouldValidate: true })}
-                    />
+                    >
+                      <div className={cn("w-[calc(100%-8px)] h-6 rounded-sm", color.preview)} />
+                    </button>
                   ))}
                 </div>
                 {form.formState.errors.color && (
                   <p className="text-xs text-red-500">{form.formState.errors.color.message}</p>
                 )}
               </div>
-              <div className="flex gap-3 pt-2">
+              <div className="pt-2">
                 <Button 
-                  variant="outline" 
-                  className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
-                  onClick={() => setIsCreateOpen(false)}
-                  type="button"
-                >
-                  Cancelar
-                </Button>
-                <Button 
-                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium text-white" 
+                  className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
                   onClick={form.handleSubmit(handleCreateCategory)}
                 >
                   Salvar
@@ -307,12 +273,8 @@ export function Categories() {
         {summaryCards.map((card) => (
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex items-center gap-4 p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-                {card.isAsset ? (
-                  <img src={card.icon as string} alt="" className="h-6 w-6" />
-                ) : (
-                  <card.icon className="h-6 w-6" />
-                )}
+              <div className="flex h-12 w-12 items-center justify-center">
+                <card.icon className={cn("h-6 w-6", card.iconColor)} />
               </div>
               <div>
                 <div className="text-[28px] font-bold text-gray-800 leading-tight">
@@ -327,7 +289,7 @@ export function Categories() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         {categories.map((category) => (
           <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
             <CardContent className="p-[25px] space-y-6">
@@ -336,45 +298,52 @@ export function Categories() {
                   <category.Icon className={cn("h-6 w-6", "text-" + category.color + "-dark")} />
                 </div>
                 <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 transition-colors group"
+                    onClick={() => category.id && handleDeleteCategory(category.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-base" />
+                  </Button>
                   <Dialog open={editId === category.id} onOpenChange={(open) => !open && setEditId(null)}>
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition-colors"
-                      onClick={() => {
-                        setEditId(category.id)
-                        editForm.reset({
-                          name: category.title,
-                          description: category.description,
-                          color: category.color,
-                          icon: category.iconKey,
-                        })
-                      }}
-                    >
-                      <SquarePen className="h-4 w-4" />
-                    </Button>
-                  </DialogTrigger>
-                    <DialogContent className="max-w-xl">
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-colors"
+                        onClick={() => {
+                          setEditId(category.id)
+                          editForm.reset({
+                            name: category.title,
+                            description: category.description,
+                            color: category.color,
+                            icon: category.iconKey,
+                          })
+                        }}
+                      >
+                        <SquarePen className="h-4 w-4 text-gray-600" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
                       <DialogHeader>
-                        <DialogTitle>Editar categoria</DialogTitle>
-                        <DialogDescription>Atualize os dados da categoria</DialogDescription>
+                        <DialogTitle className="text-xl font-bold">Editar categoria</DialogTitle>
+                        <DialogDescription className="text-gray-500">Atualize os dados da categoria</DialogDescription>
                       </DialogHeader>
-                      <div className="space-y-4">
+                      <div className="space-y-6 mt-4">
                         <div className="space-y-2">
-                          <Label>Nome</Label>
+                          <Label className="font-semibold text-gray-700">Nome</Label>
                           <Input {...editForm.register("name")} />
                           {editForm.formState.errors.name && (
                             <p className="text-xs text-red-500">{editForm.formState.errors.name.message}</p>
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label>Descrição</Label>
-                          <Input {...editForm.register("description")} />
-                          <p className="text-xs text-gray-400">Opcional</p>
+                          <Label className="font-semibold text-gray-700">Descrição</Label>
+                          <Input placeholder="Descrição da categoria" {...editForm.register("description")} />
                         </div>
                         <div className="space-y-2">
-                          <Label>Ícone</Label>
+                          <Label className="font-semibold text-gray-700">Ícone</Label>
                           <div className="grid grid-cols-8 gap-2">
                             {iconOptions.map((item) => (
                               <button
@@ -397,54 +366,39 @@ export function Categories() {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label>Cor</Label>
-                          <div className="flex flex-wrap gap-2">
+                          <Label className="font-semibold text-gray-700">Cor</Label>
+                          <div className="flex flex-col gap-2">
                             {colorOptions.map((color) => (
                               <button
                                 key={color.key}
                                 type="button"
                                 className={cn(
-                                  "h-8 w-8 rounded-md border transition-all",
+                                  "h-10 w-full rounded-md border transition-all flex items-center justify-center bg-white",
                                   editForm.watch("color") === color.key
-                                    ? "border-[#1f6f43] ring-2 ring-[#1f6f43]/20"
-                                    : "border-transparent hover:scale-110",
-                                  color.preview
+                                    ? "border-[#1f6f43] ring-1 ring-[#1f6f43]"
+                                    : "border-gray-200"
                                 )}
                                 onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
-                              />
+                              >
+                                <div className={cn("w-[calc(100%-8px)] h-6 rounded-sm", color.preview)} />
+                              </button>
                             ))}
                           </div>
                           {editForm.formState.errors.color && (
                             <p className="text-xs text-red-500">{editForm.formState.errors.color.message}</p>
                           )}
                         </div>
-                        <div className="flex gap-3 pt-2">
+                        <div className="pt-2">
                           <Button 
-                            variant="outline" 
-                            className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
-                            onClick={() => setEditId(null)}
-                            type="button"
-                          >
-                            Cancelar
-                          </Button>
-                          <Button 
-                            className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-medium text-white" 
+                            className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
                             onClick={editForm.handleSubmit(handleUpdateCategory)}
                           >
-                            Salvar Alterações
+                            Salvar
                           </Button>
                         </div>
                       </div>
                     </DialogContent>
                   </Dialog>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 transition-colors group"
-                    onClick={() => category.id && handleDeleteCategory(category.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-base" />
-                  </Button>
                 </div>
               </div>
               <div className="min-h-[4.5rem]">

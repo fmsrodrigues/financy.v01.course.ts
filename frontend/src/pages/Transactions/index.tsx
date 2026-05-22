@@ -5,6 +5,7 @@ import { z } from "zod"
 import { useMutation, useQuery } from "@apollo/client/react"
 import { toast } from "sonner"
 import { format } from "date-fns"
+import { ptBR } from "date-fns/locale"
 import { 
   Plus, 
   Search, 
@@ -12,7 +13,10 @@ import {
   SquarePen, 
   ArrowUpCircle, 
   ArrowDownCircle, 
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+  Tag
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -207,15 +211,45 @@ export function Transactions() {
               Nova transação
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-xl">
+          <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
             <DialogHeader>
-              <DialogTitle>Nova transação</DialogTitle>
-              <DialogDescription>Preencha os detalhes da transação.</DialogDescription>
+              <DialogTitle className="text-xl font-bold">Nova transação</DialogTitle>
+              <DialogDescription className="text-gray-500">
+                Registre sua despesa ou receita
+              </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            
+            <Tabs
+              defaultValue="expense"
+              className="mt-6"
+              onValueChange={(value) => createForm.setValue("type", value as "income" | "expense")}
+            >
+              <TabsList className="grid w-full grid-cols-2 bg-white border border-gray-200 h-14 p-1 rounded-xl">
+                <TabsTrigger 
+                  value="expense" 
+                  className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-red-500 data-[state=active]:border-2 data-[state=active]:text-red-500 text-gray-400 group data-[state=active]:bg-white"
+                >
+                  <ArrowDownCircle className="h-5 w-5 group-data-[state=active]:text-red-500 text-gray-300" />
+                  Despesa
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="income" 
+                  className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-green-500 data-[state=active]:border-2 data-[state=active]:text-green-500 text-gray-400 group data-[state=active]:bg-white"
+                >
+                  <ArrowUpCircle className="h-5 w-5 group-data-[state=active]:text-green-500 text-gray-300" />
+                  Receita
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div className="space-y-6 mt-8">
               <div className="space-y-2">
-                <Label>Descrição</Label>
-                <Input {...createForm.register("description")} placeholder="Ex. Pagamento de Salário" />
+                <Label htmlFor="create-description" className="font-semibold text-gray-700">Descrição</Label>
+                <Input
+                  id="create-description"
+                  placeholder="Ex. Almoço no restaurante"
+                  {...createForm.register("description")}
+                />
                 {createForm.formState.errors.description && (
                   <p className="text-xs text-red-500">{createForm.formState.errors.description.message}</p>
                 )}
@@ -223,11 +257,12 @@ export function Transactions() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Data</Label>
+                  <Label htmlFor="create-date" className="font-semibold text-gray-700">Data</Label>
                   <Popover open={isCreateDatePickerOpen} onOpenChange={setIsCreateDatePickerOpen}>
                     <PopoverTrigger asChild>
                       <div className="relative">
                         <Input
+                          id="create-date"
                           value={createForm.watch("date")}
                           placeholder="DD/MM/AA"
                           onChange={(event) =>
@@ -263,16 +298,21 @@ export function Transactions() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Valor</Label>
-                  <Input
-                    placeholder="0,00"
-                    value={createForm.watch("amount")}
-                    onChange={(event) =>
-                      createForm.setValue("amount", formatCurrencyInput(event.target.value), {
-                        shouldValidate: true,
-                      })
-                    }
-                  />
+                  <Label htmlFor="create-amount" className="font-semibold text-gray-700">Valor</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">R$</span>
+                    <Input
+                      id="create-amount"
+                      placeholder="0,00"
+                      className="pl-9"
+                      value={createForm.watch("amount")}
+                      onChange={(event) =>
+                        createForm.setValue("amount", formatCurrencyInput(event.target.value), {
+                          shouldValidate: true,
+                        })
+                      }
+                    />
+                  </div>
                   {createForm.formState.errors.amount && (
                     <p className="text-xs text-red-500">{createForm.formState.errors.amount.message}</p>
                   )}
@@ -280,7 +320,7 @@ export function Transactions() {
               </div>
 
               <div className="space-y-2">
-                <Label>Categoria</Label>
+                <Label className="font-semibold text-gray-700">Categoria</Label>
                 <Select onValueChange={(value) => createForm.setValue("categoryId", value)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione" />
@@ -298,33 +338,9 @@ export function Transactions() {
                 )}
               </div>
 
-              <Tabs
-                value={createForm.watch("type")}
-                onValueChange={(value) => createForm.setValue("type", value as "income" | "expense")}
-                className="mt-2"
-              >
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="expense" className="gap-2">
-                    <ArrowDownCircle className="h-4 w-4" />
-                    Despesa
-                  </TabsTrigger>
-                  <TabsTrigger value="income" className="gap-2">
-                    <ArrowUpCircle className="h-4 w-4" />
-                    Receita
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-
-              <div className="flex gap-3 pt-2">
+              <div className="pt-2">
                 <Button 
-                  variant="outline" 
-                  className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
-                  onClick={() => setIsCreateOpen(false)}
-                >
-                  Cancelar
-                </Button>
-                <Button 
-                  className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
+                  className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
                   onClick={createForm.handleSubmit(handleCreateTransaction)}
                 >
                   Salvar
@@ -397,13 +413,12 @@ export function Transactions() {
                     .reverse()
                     .map((period) => {
                       const [year, month] = period.split("-")
-                      const label = new Date(Number(year), Number(month) - 1, 1).toLocaleDateString("pt-BR", {
-                        month: "long",
-                        year: "numeric",
-                      })
+                      const date = new Date(Number(year), Number(month) - 1, 1)
+                      const label = format(date, "MMMM / yyyy", { locale: ptBR })
+                      const capitalizedLabel = label.charAt(0).toUpperCase() + label.slice(1)
                       return (
                         <SelectItem key={period} value={period}>
-                          {label}
+                          {capitalizedLabel}
                         </SelectItem>
                       )
                     })}
@@ -416,11 +431,12 @@ export function Transactions() {
       <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
         <CardHeader className="pb-4 px-6 pt-6 border-b border-gray-200">
           <div className="grid grid-cols-8 gap-4 text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
-            <span className="col-span-3">Descrição</span>
-            <span>Data</span>
-            <span className="col-span-1">Categoria</span>
-            <span>Tipo</span>
-            <span className="col-span-2 text-right">Valor</span>
+            <span className="col-span-3 text-left">Descrição</span>
+            <span className="text-center">Data</span>
+            <span className="col-span-1 text-center">Categoria</span>
+            <span className="text-center">Tipo</span>
+            <span className="text-right">Valor</span>
+            <span className="text-right">Ações</span>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -430,161 +446,174 @@ export function Transactions() {
                   key={row.id}
                   className="grid grid-cols-8 items-center gap-4 px-6 py-5 h-20 text-[14px]"
                 >
-                  <div className="col-span-3 flex items-center gap-3">
+                  <div className="col-span-3 flex items-center gap-3 text-left">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + row.iconColor + "-light")}>
                       <row.icon className={cn("h-4 w-4", "text-" + row.iconColor + "-dark")} />
                     </div>
                   <span className="font-medium text-gray-800">{row.title}</span>
                 </div>
-                <span className="text-gray-500">{row.date}</span>
-                <div className="col-span-1 flex justify-start">
+                <span className="text-gray-500 text-center">{row.date}</span>
+                <div className="col-span-1 flex justify-center">
                   <TagPill label={row.category} color={row.categoryColor} />
                 </div>
-                <TypeChip
-                  type={row.type}
-                  icon={true}
-                />
-                <div className="col-span-2 flex items-center justify-end gap-6">
+                <div className="flex justify-center">
+                  <TypeChip
+                    type={row.type}
+                    icon={true}
+                  />
+                </div>
+                <div className="text-right">
                   <span className="font-semibold text-gray-800 whitespace-nowrap">{row.amount}</span>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 border-gray-200 hover:bg-red-50 hover:border-red-200 group"
-                      onClick={() => row.id && handleDelete(row.id)}
-                    >
-                      <Trash2 className="h-4 w-4 text-red-base" />
-                    </Button>
-                    <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
-                      <DialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-9 w-9 border-gray-200 hover:bg-blue-50 hover:border-blue-200"
-                          onClick={() => openEdit(row)}
-                        >
-                          <SquarePen className="h-4 w-4" />
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-xl">
-                        <DialogHeader>
-                          <DialogTitle>Editar transação</DialogTitle>
-                          <DialogDescription>Atualize os dados da transação</DialogDescription>
-                        </DialogHeader>
-                        <Tabs
-                          value={editForm.watch("type")}
-                          onValueChange={(value) => editForm.setValue("type", value as "income" | "expense")}
-                          className="mt-2"
-                        >
-                          <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="expense" className="gap-2 font-medium">
-                              <ArrowDownCircle className="h-4 w-4" />
-                              Despesa
-                            </TabsTrigger>
-                            <TabsTrigger value="income" className="gap-2 font-medium">
-                              <ArrowUpCircle className="h-4 w-4" />
-                              Receita
-                            </TabsTrigger>
-                          </TabsList>
-                        </Tabs>
-                        <div className="space-y-4">
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 group"
+                    onClick={() => row.id && handleDelete(row.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-base" />
+                  </Button>
+                  <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200"
+                        onClick={() => openEdit(row)}
+                      >
+                        <SquarePen className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">Editar transação</DialogTitle>
+                        <DialogDescription className="text-gray-500">Atualize os dados da transação</DialogDescription>
+                      </DialogHeader>
+                      
+                      <Tabs
+                        value={editForm.watch("type")}
+                        className="mt-6"
+                        onValueChange={(value) => editForm.setValue("type", value as "income" | "expense")}
+                      >
+                        <TabsList className="grid w-full grid-cols-2 bg-white border border-gray-200 h-14 p-1 rounded-xl">
+                          <TabsTrigger 
+                            value="expense" 
+                            className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-red-500 data-[state=active]:border-2 data-[state=active]:text-red-500 text-gray-400 group data-[state=active]:bg-white"
+                          >
+                            <ArrowDownCircle className="h-5 w-5 group-data-[state=active]:text-red-500 text-gray-300" />
+                            Despesa
+                          </TabsTrigger>
+                          <TabsTrigger 
+                            value="income" 
+                            className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-green-500 data-[state=active]:border-2 data-[state=active]:text-green-500 text-gray-400 group data-[state=active]:bg-white"
+                          >
+                            <ArrowUpCircle className="h-5 w-5 group-data-[state=active]:text-green-500 text-gray-300" />
+                            Receita
+                          </TabsTrigger>
+                        </TabsList>
+                      </Tabs>
+
+                      <div className="space-y-6 mt-8">
+                        <div className="space-y-2">
+                          <Label htmlFor="edit-description" className="font-semibold text-gray-700">Descrição</Label>
+                          <Input id="edit-description" {...editForm.register("description")} />
+                          {editForm.formState.errors.description && (
+                            <p className="text-xs text-red-500">{editForm.formState.errors.description.message}</p>
+                          )}
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Descrição</Label>
-                            <Input {...editForm.register("description")} />
-                            {editForm.formState.errors.description && (
-                              <p className="text-xs text-red-500">{editForm.formState.errors.description.message}</p>
+                            <Label htmlFor="edit-date" className="font-semibold text-gray-700">Data</Label>
+                            <Popover open={isEditDatePickerOpen} onOpenChange={setIsEditDatePickerOpen}>
+                              <PopoverTrigger asChild>
+                                <div className="relative">
+                                  <Input
+                                    id="edit-date"
+                                    value={editForm.watch("date")}
+                                    onChange={(event) =>
+                                      editForm.setValue("date", formatDateInput(event.target.value), {
+                                        shouldValidate: true,
+                                      })
+                                    }
+                                  />
+                                  <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                                </div>
+                              </PopoverTrigger>
+                              <PopoverContent align="start" className="p-0">
+                                <Calendar
+                                  mode="single"
+                                  selected={editForm.watch("date") ? new Date(editForm.watch("date").split("/").reverse().join("-")) : undefined}
+                                  onSelect={(day) => {
+                                    if (day) {
+                                      editForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
+                                      setIsEditDatePickerOpen(false)
+                                    }
+                                  }}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                            {editForm.formState.errors.date && (
+                              <p className="text-xs text-red-500">{editForm.formState.errors.date.message}</p>
                             )}
                           </div>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label>Data</Label>
-                              <Popover open={isEditDatePickerOpen} onOpenChange={setIsEditDatePickerOpen}>
-                                <PopoverTrigger asChild>
-                                  <div className="relative">
-                                    <Input
-                                      value={editForm.watch("date")}
-                                      onChange={(event) =>
-                                        editForm.setValue("date", formatDateInput(event.target.value), {
-                                          shouldValidate: true,
-                                        })
-                                      }
-                                    />
-                                    <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
-                                  </div>
-                                </PopoverTrigger>
-                                <PopoverContent align="start" className="p-0">
-                                  <Calendar
-                                    mode="single"
-                                    selected={editForm.watch("date") ? new Date(editForm.watch("date").split("/").reverse().join("-")) : undefined}
-                                    onSelect={(day) => {
-                                      if (day) {
-                                        editForm.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
-                                        setIsEditDatePickerOpen(false)
-                                      }
-                                    }}
-                                    initialFocus
-                                  />
-                                </PopoverContent>
-                              </Popover>
-                              {editForm.formState.errors.date && (
-                                <p className="text-xs text-red-500">{editForm.formState.errors.date.message}</p>
-                              )}
-                            </div>
-                            <div className="space-y-2">
-                              <Label>Valor</Label>
+                          
+                          <div className="space-y-2">
+                            <Label htmlFor="edit-amount" className="font-semibold text-gray-700">Valor</Label>
+                            <div className="relative">
+                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">R$</span>
                               <Input
+                                id="edit-amount"
                                 value={editForm.watch("amount")}
+                                className="pl-9"
                                 onChange={(event) =>
                                   editForm.setValue("amount", formatCurrencyInput(event.target.value), {
                                     shouldValidate: true,
                                   })
                                 }
                               />
-                              {editForm.formState.errors.amount && (
-                                <p className="text-xs text-red-500">{editForm.formState.errors.amount.message}</p>
-                              )}
                             </div>
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Categoria</Label>
-                            <Select 
-                              value={editForm.watch("categoryId")}
-                              onValueChange={(value) => editForm.setValue("categoryId", value)}
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Selecione" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {categoriesData?.listCategories?.map((category: { id: string; name: string }) => (
-                                  <SelectItem key={category.id} value={category.id}>
-                                    {category.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            {editForm.formState.errors.categoryId && (
-                              <p className="text-xs text-red-500">{editForm.formState.errors.categoryId.message}</p>
+                            {editForm.formState.errors.amount && (
+                              <p className="text-xs text-red-500">{editForm.formState.errors.amount.message}</p>
                             )}
                           </div>
-                          <div className="flex gap-3 pt-2">
-                            <Button 
-                              variant="outline" 
-                              className="flex-1 h-11 border-gray-200 text-gray-600 font-medium"
-                              onClick={() => setEditId(null)}
-                            >
-                              Cancelar
-                            </Button>
-                            <Button 
-                              className="flex-1 h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-medium gap-2" 
-                              onClick={editForm.handleSubmit(handleUpdate)}
-                            >
-                              Salvar
-                            </Button>
-                          </div>
                         </div>
-                      </DialogContent>
-                    </Dialog>
-                  </div>
+                        
+                        <div className="space-y-2">
+                          <Label className="font-semibold text-gray-700">Categoria</Label>
+                          <Select 
+                            value={editForm.watch("categoryId")}
+                            onValueChange={(value) => editForm.setValue("categoryId", value)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {categoriesData?.listCategories?.map((category: { id: string; name: string }) => (
+                                <SelectItem key={category.id} value={category.id}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {editForm.formState.errors.categoryId && (
+                            <p className="text-xs text-red-500">{editForm.formState.errors.categoryId.message}</p>
+                          )}
+                        </div>
+                        
+                        <div className="pt-2">
+                          <Button 
+                            className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
+                            onClick={editForm.handleSubmit(handleUpdate)}
+                          >
+                            Salvar
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
             ))}
@@ -595,8 +624,18 @@ export function Transactions() {
             )}
           </div>
         </CardContent>
-        <div className="flex items-center justify-between px-6 py-5 border-t border-gray-200 text-sm text-gray-500">
-          <span>{tableRows.length} resultados</span>
+        <div className="flex items-center justify-between px-6 py-5 border-t border-gray-200 text-sm text-gray-500 font-medium">
+          <div className="text-gray-600">
+            {tableRows.length > 0 ? `1 a ${tableRows.length} | ${tableRows.length} resultados` : "0 resultados"}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" disabled>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" className="h-8 w-8 bg-white border-gray-200" disabled>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </Card>
     </div>

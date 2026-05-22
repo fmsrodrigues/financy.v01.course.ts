@@ -16,26 +16,28 @@ import {
   Mail, 
   PawPrint, 
   Wrench,
+  ReceiptText,
   type LucideIcon
 } from "lucide-react"
 
 export const iconMap: Record<string, LucideIcon> = {
-  utensils: Utensils,
+  "briefcase-business": Briefcase,
   "car-front": Car,
   "heart-pulse": Activity,
   "piggy-bank": PiggyBank,
   "shopping-cart": ShoppingCart,
   ticket: Ticket,
+  "tool-case": Wrench,
+  utensils: Utensils,
+  "paw-print": PawPrint,
   house: House,
-  tag: Tag,
-  "briefcase-business": Briefcase,
+  gift: Gift,
+  dumbbell: Dumbbell,
   "book-open": BookOpen,
   "baggage-claim": BaggageClaim,
-  dumbbell: Dumbbell,
-  gift: Gift,
   mailbox: Mail,
-  "paw-print": PawPrint,
-  "tool-case": Wrench,
+  "receipt-text": ReceiptText,
+  tag: Tag,
 }
 
 export type CategoryColor = "blue" | "purple" | "pink" | "red" | "orange" | "yellow" | "green" | "gray"
