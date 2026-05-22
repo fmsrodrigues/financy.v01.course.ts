@@ -7,6 +7,7 @@ import { buildSchema } from 'type-graphql'
 import { AuthResolver } from './resolvers/auth.resolver'
 import { CategoryResolver } from './resolvers/category.resolver'
 import { TransactionResolver } from './resolvers/transaction.resolver'
+import { UserResolver } from './resolvers/user.resolver'
 import { buildContext } from './graphql/context'
 
 async function bootstrap() {
@@ -20,7 +21,7 @@ async function bootstrap() {
   )
 
   const schema = await buildSchema({
-    resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
+    resolvers: [AuthResolver, CategoryResolver, TransactionResolver, UserResolver],
     validate: false,
     emitSchemaFile: './schema.graphql',
   })

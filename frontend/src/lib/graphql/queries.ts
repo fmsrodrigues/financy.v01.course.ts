@@ -134,3 +134,13 @@ export const DELETE_CATEGORY = gql`
     deleteCategory(id: $id)
   }
 `
+
+export const UPDATE_PROFILE = gql`
+  mutation UpdateProfile($data: UpdateUserInput!) {
+    updateProfile(data: $data) {
+      id
+      name
+      email
+    }
+  }
+`

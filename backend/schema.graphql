@@ -54,6 +54,7 @@ type Mutation {
   refreshToken(data: RefreshTokenInput!): AuthOutput!
   register(data: RegisterInput!): AuthOutput!
   updateCategory(data: UpdateCategoryInput!, id: String!): CategoryModel!
+  updateProfile(data: UpdateUserInput!): UserModel!
   updateTransaction(data: UpdateTransactionInput!, id: String!): TransactionModel!
 }
 
@@ -111,6 +112,10 @@ input UpdateTransactionInput {
   date: DateTimeISO
   description: String
   type: String
+}
+
+input UpdateUserInput {
+  name: String
 }
 
 type UserModel {
