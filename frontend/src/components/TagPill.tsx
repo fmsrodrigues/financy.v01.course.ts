@@ -45,6 +45,7 @@ export type CategoryColor = "blue" | "purple" | "pink" | "red" | "orange" | "yel
 type TagPillProps = {
   label: string
   color: string
+  icon?: LucideIcon
 }
 
 const colorMap: Record<string, string> = {
@@ -58,14 +59,15 @@ const colorMap: Record<string, string> = {
   gray: "bg-gray-200 text-gray-600",
 }
 
-export function TagPill({ label, color }: TagPillProps) {
+export function TagPill({ label, color, icon: Icon }: TagPillProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-sm font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium",
         colorMap[color] ?? color
       )}
     >
+      {Icon && <Icon className="h-3.5 w-3.5" />}
       {label}
     </span>
   )
