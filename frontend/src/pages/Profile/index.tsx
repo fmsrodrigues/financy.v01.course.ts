@@ -1,23 +1,23 @@
-import { useState } from "react"
-import logOutIcon from "@/assets/log-out.svg"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { useAuthStore } from "@/stores/auth"
 import { apolloClient } from "@/lib/graphql/apollo"
 import { LogOut, User, Mail } from "lucide-react"
-import { toast } from "sonner"
-import { useMutation } from "@apollo/client/react"
-import { UPDATE_PROFILE } from "@/lib/graphql/queries"
+import { useProfile } from "@/hooks/useProfile"
+import { useAuthStore } from "@/stores/auth"
 
 export function Profile() {
-  const { user, logout, setAuth } = useAuthStore()
-  const [name, setName] = useState(user?.name ?? "")
+  const { 
+    name, 
+    setName, 
+    loading, 
+    hasChanges, 
+    updateProfile, 
+    user 
+  } = useProfile()
   
-  const [updateProfile, { loading }] = useMutation(UPDATE_PROFILE)
-  
-  const hasChanges = name !== (user?.name ?? "") && name.trim().length > 0
+  const logout = useAuthStore((state) => state.logout)
 
   const getInitials = (email?: string) => {
     if (!email) return "CT"
@@ -31,30 +31,6 @@ export function Profile() {
   const handleLogout = async () => {
     await apolloClient.clearStore()
     logout()
-  }
-
-  const handleSave = async () => {
-    try {
-      const result = await updateProfile({
-        variables: {
-          data: { name }
-        }
-      })
-      
-      if (result.data?.updateProfile) {
-        // We only have user data here, but setAuth expects { user, token, refreshToken }
-        // We can use a more specific store update if needed, but for now we update the user object
-        const updatedUser = result.data.updateProfile
-        const raw = localStorage.getItem("financy:auth")
-        if (raw) {
-          const auth = JSON.parse(raw)
-          setAuth({ ...auth, user: updatedUser })
-        }
-        toast.success("Perfil atualizado com sucesso")
-      }
-    } catch (error) {
-      toast.error("Falha ao atualizar perfil")
-    }
   }
 
   return (
@@ -97,7 +73,7 @@ export function Profile() {
           <Button 
             className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold disabled:opacity-50" 
             disabled={!hasChanges || loading}
-            onClick={handleSave}
+            onClick={updateProfile}
           >
             {loading ? "Salvando..." : "Salva alterações"}
           </Button>

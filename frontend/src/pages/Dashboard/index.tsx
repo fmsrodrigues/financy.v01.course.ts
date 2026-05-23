@@ -1,10 +1,4 @@
 import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { useMutation, useQuery, useApolloClient } from "@apollo/client/react"
-import { toast } from "sonner"
-import { format } from "date-fns"
 import { Link } from "react-router-dom"
 import { 
   Wallet, 
@@ -12,90 +6,37 @@ import {
   ArrowDownCircle, 
   ChevronRight, 
   Plus, 
-  Calendar as CalendarIcon,
   Tag
 } from "lucide-react"
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TagPill, iconMap } from "@/components/TagPill"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Calendar } from "@/components/ui/calendar"
 
-import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
-import { transactionSchema } from "@/lib/forms"
-import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { TransactionModal } from "@/components/Modals/TransactionModal"
+import type { TransactionFormValues } from "@/components/Forms/TransactionForm"
+import { useTransactions } from "@/hooks/useTransactions"
+import { useCategories } from "@/hooks/useCategories"
 
 export function Dashboard() {
-  const client = useApolloClient()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-  const { data: categoriesData } = useQuery(LIST_CATEGORIES, {
-    fetchPolicy: "cache-and-network"
-  })
-  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
-    variables: { page: 1, pageSize: 1000 }, // Get all for total calculation, but we'll show only 5
-    fetchPolicy: "cache-and-network"
-  })
   
-  const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    onCompleted: () => {
-      client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
-    },
-    awaitRefetchQueries: true,
+  const { categories: categoriesRaw } = useCategories()
+  const { 
+    transactions, 
+    createTransaction, 
+    isCreating 
+  } = useTransactions({ 
+    page: 1, 
+    pageSize: 1000 
   })
 
-  const form = useForm<z.infer<typeof transactionSchema>>({
-    resolver: zodResolver(transactionSchema),
-    defaultValues: {
-      description: "",
-      date: "",
-      amount: "",
-      categoryId: "",
-      type: "expense",
-    },
-  })
-
-  const handleCreateTransaction = async (values: z.infer<typeof transactionSchema>) => {
-    const parsedDate = parseDateInput(values.date)
-    if (!parsedDate) {
-      toast.error("Data inválida")
-      return
-    }
-    try {
-      await createTransaction({
-        variables: {
-          data: {
-            description: values.description,
-            date: parsedDate.toISOString(),
-            amount: parseCurrency(values.amount),
-            type: values.type === "income" ? "INCOME" : "EXPENSE",
-            categoryId: values.categoryId,
-          },
-        },
-      })
-      toast.success("Transação criada com sucesso")
-      form.reset({
-        description: "",
-        date: "",
-        amount: "",
-        categoryId: "",
-        type: "expense",
-      })
-      setIsCreateOpen(false)
-    } catch (error) {
-      toast.error("Falha ao criar transação")
-    }
+  const handleCreate = async (values: TransactionFormValues) => {
+    const success = await createTransaction(values)
+    if (success) setIsCreateOpen(false)
   }
 
-  const transactions = transactionsData?.listTransactions?.items ?? []
-  
   const recentTransactions = transactions.slice(0, 5).map((item: any) => ({
     id: item.id,
     title: item.description || "Transação",
@@ -156,261 +97,114 @@ export function Dashboard() {
     },
   ]
 
-  const categorySummary = (categoriesData?.listCategories ?? []).map(
-    (category: { id: string; name: string; color: string }) => {
-      const categoryTransactions = transactions.filter((item: any) => item.category?.id === category.id)
-      const total = categoryTransactions.reduce((sum: number, item: any) => {
-        return item.type === "INCOME" ? sum + Number(item.amount) : sum - Number(item.amount)
-      }, 0)
-      return {
-        label: category.name,
-        color: category.color,
-        count: categoryTransactions.length,
-        items: categoryTransactions.length === 1 ? "1 item" : categoryTransactions.length + " itens",
-        total: "R$ " + total.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-      }
-    }
-  ).sort((a: any, b: any) => b.count - a.count)
+  const categories = categoriesRaw.map((c: any) => ({
+    id: c.id,
+    name: c.name
+  }))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-[28px] font-bold text-gray-800">Resumo financeiro</h1>
+          <p className="text-sm text-gray-500">
+            Acompanhe suas receitas e despesas
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <TransactionModal
+            title="Nova transação"
+            description="Registre sua despesa ou receita"
+            open={isCreateOpen}
+            onOpenChange={setIsCreateOpen}
+            onSubmit={handleCreate}
+            categories={categories}
+            isLoading={isCreating}
+          >
+            <Button className="gap-2 bg-[#1f6f43] hover:bg-[#1f6f43]/90 h-11 px-6 rounded-lg font-medium text-white">
+              <Plus className="h-5 w-5" />
+              Nova transação
+            </Button>
+          </TransactionModal>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {summaryCards.map((card) => (
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
-            <CardContent className="flex flex-col gap-4 p-[25px]">
-              <div className="flex items-center gap-3">
-                <card.icon className={cn("h-5 w-5", card.iconColor)} />
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-12 w-12 items-center justify-center">
+                <card.icon className={cn("h-6 w-6", card.iconColor)} />
+              </div>
+              <div>
+                <div className="text-[28px] font-bold text-gray-800 leading-tight">
+                  {card.value}
+                </div>
                 <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
-              </div>
-              <div className="text-[28px] font-bold text-gray-800">
-                {card.value}
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card className="border-gray-200 rounded-[12px] overflow-clip bg-white">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-gray-200 px-6 py-5">
-            <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Transações recentes</div>
-            <Link to="/transactions" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
-              Ver todas
-              <ChevronRight className="h-4 w-4" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="border-gray-200 rounded-[12px] overflow-clip">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-gray-100 p-6">
+            <h2 className="text-lg font-bold text-gray-800">Transações recentes</h2>
+            <Link 
+              to="/transactions" 
+              className="group flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline"
+            >
+              Ver tudo
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-gray-200">
-              {recentTransactions.map((item: any) => (
-                <div key={item.id} className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20">
-                  <div className="col-span-3 flex items-center gap-4">
-                    <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
-                      <item.icon className={cn("h-4 w-4", "text-" + item.iconColor + "-dark")} />
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-800">{item.title}</div>
-                      <div className="text-sm text-gray-500">{item.date}</div>
-                    </div>
-                  </div>
-                  <div className="col-span-1 flex justify-start">
-                    <TagPill label={item.tag} color={item.tagColor} />
-                  </div>
-                  <div className="col-span-2 flex items-center justify-end gap-2">
-                    <div className="text-sm font-semibold text-gray-800 whitespace-nowrap">
-                      {item.amount}
-                    </div>
-                    {item.type === "INCOME" ? (
-                      <ArrowUpCircle className="h-4 w-4 text-green-base" />
-                    ) : (
-                      <ArrowDownCircle className="h-4 w-4 text-red-base" />
-                    )}
-                  </div>
+            <div className="divide-y divide-gray-100">
+              {recentTransactions.length === 0 ? (
+                <div className="p-10 text-center text-gray-500">
+                  Nenhuma transação recente
                 </div>
-              ))}
-              {recentTransactions.length === 0 && (
-                <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
-                  Nenhuma transação cadastrada
-                </div>
+              ) : (
+                recentTransactions.map((transaction: any) => (
+                  <div key={transaction.id} className="flex items-center justify-between p-6 transition-colors hover:bg-gray-50/50">
+                    <div className="flex items-center gap-4">
+                      <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + transaction.tagColor + "-light")}>
+                        <transaction.icon className={cn("h-5 w-5", "text-" + transaction.tagColor + "-dark")} />
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-800">{transaction.title}</div>
+                        <div className="text-xs text-gray-500">{transaction.date}</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className={cn(
+                        "font-bold",
+                        transaction.type === "INCOME" ? "text-green-base" : "text-red-base"
+                      )}>
+                        {transaction.amount}
+                      </div>
+                      <TagPill label={transaction.tag} color={transaction.tagColor} />
+                    </div>
+                  </div>
+                ))
               )}
-            </div>
-            <div className="flex items-center justify-center border-t border-gray-200 py-5">
-              <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="ghost" className="gap-1 text-sm font-medium text-[#1f6f43] hover:bg-green-light/50">
-                    <Plus className="h-5 w-5" />
-                    Nova transação
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-bold">Nova transação</DialogTitle>
-                    <DialogDescription className="text-gray-500">
-                      Registre sua despesa ou receita
-                    </DialogDescription>
-                  </DialogHeader>
-                  
-                  <Tabs
-                    defaultValue="expense"
-                    className="mt-6"
-                    onValueChange={(value) => form.setValue("type", value as "income" | "expense")}
-                  >
-                    <TabsList className="grid w-full grid-cols-2 bg-white border border-gray-200 h-14 p-1 rounded-xl">
-                      <TabsTrigger 
-                        value="expense" 
-                        className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-red-500 data-[state=active]:border-2 data-[state=active]:text-red-500 text-gray-400 group data-[state=active]:bg-white"
-                      >
-                        <ArrowDownCircle className="h-5 w-5 group-data-[state=active]:text-red-500 text-gray-300" />
-                        Despesa
-                      </TabsTrigger>
-                      <TabsTrigger 
-                        value="income" 
-                        className="gap-2 h-full rounded-lg font-semibold transition-all data-[state=active]:border-green-500 data-[state=active]:border-2 data-[state=active]:text-green-500 text-gray-400 group data-[state=active]:bg-white"
-                      >
-                        <ArrowUpCircle className="h-5 w-5 group-data-[state=active]:text-green-500 text-gray-300" />
-                        Receita
-                      </TabsTrigger>
-                    </TabsList>
-                  </Tabs>
-
-                  <div className="space-y-6 mt-8">
-                    <div className="space-y-2">
-                      <Label htmlFor="description" className="font-semibold text-gray-700">Descrição</Label>
-                      <Input
-                        id="description"
-                        placeholder="Ex. Almoço no restaurante"
-                        {...form.register("description")}
-                      />
-                      {form.formState.errors.description && (
-                        <p className="text-xs text-red-500">
-                          {form.formState.errors.description.message}
-                        </p>
-                      )}
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="date" className="font-semibold text-gray-700">Data</Label>
-                        <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
-                          <PopoverTrigger asChild>
-                            <div className="relative">
-                              <Input
-                                id="date"
-                                placeholder="DD/MM/AA"
-                                value={form.watch("date")}
-                                onChange={(event) =>
-                                  form.setValue("date", formatDateInput(event.target.value), {
-                                    shouldValidate: true,
-                                  })
-                                }
-                              />
-                              <CalendarIcon className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
-                            </div>
-                          </PopoverTrigger>
-                          <PopoverContent align="start" className="p-0">
-                            <Calendar
-                              mode="single"
-                              selected={form.watch("date") ? new Date(form.watch("date").split("/").reverse().join("-")) : undefined}
-                              onSelect={(day) => {
-                                if (day) {
-                                  form.setValue("date", format(day, "dd/MM/yy"), { shouldValidate: true })
-                                  setIsDatePickerOpen(false)
-                                }
-                              }}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        {form.formState.errors.date && (
-                          <p className="text-xs text-red-500">
-                            {form.formState.errors.date.message}
-                          </p>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="amount" className="font-semibold text-gray-700">Valor</Label>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">R$</span>
-                          <Input
-                            id="amount"
-                            placeholder="0,00"
-                            className="pl-9"
-                            value={form.watch("amount")}
-                            onChange={(event) =>
-                              form.setValue("amount", formatCurrencyInput(event.target.value), {
-                                shouldValidate: true,
-                              })
-                            }
-                          />
-                        </div>
-                        {form.formState.errors.amount && (
-                          <p className="text-xs text-red-500">
-                            {form.formState.errors.amount.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-gray-700">Categoria</Label>
-                      <Select onValueChange={(value) => form.setValue("categoryId", value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categoriesData?.listCategories?.map((category: { id: string; name: string }) => (
-                            <SelectItem key={category.id} value={category.id}>
-                              {category.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {form.formState.errors.categoryId && (
-                        <p className="text-xs text-red-500">
-                          {form.formState.errors.categoryId.message}
-                        </p>
-                      )}
-                    </div>
-                    
-                    <div className="pt-2">
-                      <Button 
-                        className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
-                        onClick={form.handleSubmit(handleCreateTransaction)}
-                      >
-                        Salvar
-                      </Button>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-gray-200 rounded-[12px] overflow-clip h-fit">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-gray-200 px-6 py-5">
-            <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">Categorias</div>
-            <Link to="/categories" className="flex items-center gap-1 text-sm font-medium text-[#1f6f43] hover:underline">
-              Gerenciar
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          </CardHeader>
-          <CardContent className="p-6 space-y-5">
-            {categorySummary.map((category: any) => (
-              <div key={category.label} className="flex items-center gap-1">
-                <TagPill label={category.label} color={category.color} />
-                <span className="flex-1 text-right text-sm text-gray-500">{category.items}</span>
-                <span className="w-[88px] text-right text-sm font-semibold text-gray-800">
-                  {category.total}
-                </span>
-              </div>
-            ))}
-            {categorySummary.length === 0 && (
-              <div className="flex items-center justify-center py-8 text-sm text-gray-500">
-                Nenhuma categoria cadastrada
-              </div>
-            )}
+        {/* Categoria mais utilizada ou outro widget */}
+        <Card className="border-gray-200 rounded-[12px] overflow-clip bg-[#1f6f43]/5 border-dashed">
+          <CardContent className="flex h-full flex-col items-center justify-center p-12 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+              <Plus className="h-8 w-8 text-[#1f6f43]" />
+            </div>
+            <h3 className="text-lg font-bold text-gray-800">Novos recursos em breve</h3>
+            <p className="mt-2 text-sm text-gray-500">
+              Estamos preparando gráficos e análises detalhadas para você.
+            </p>
           </CardContent>
         </Card>
       </div>

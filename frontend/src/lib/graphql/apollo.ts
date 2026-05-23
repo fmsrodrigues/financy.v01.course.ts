@@ -29,7 +29,7 @@ const resolvePendingRequests = (token: string | null) => {
   pendingRequests = []
 }
 
-const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
+const errorLink = onError(({ graphQLErrors, networkError, operation, forward }: any) => {
   if (graphQLErrors) {
     for (const error of graphQLErrors) {
       console.log("[Apollo Error]", { message: error.message, operation: operation.operationName })
