@@ -28,7 +28,7 @@ const resolvePendingRequests = (token: string | null) => {
 const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
   if (graphQLErrors) {
     for (const error of graphQLErrors) {
-      if (error.message === "User not authenticated" || error.message === "Invalid token") {
+      if (error.message === "User not authenticated" || error.message === "Invalid token" || error.message === "TOKEN_EXPIRED") {
         const { refreshToken, logout, setTokens } = useAuthStore.getState()
 
         if (!refreshToken) {
