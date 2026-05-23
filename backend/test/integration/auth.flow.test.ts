@@ -34,7 +34,7 @@ describe('Auth flow', () => {
         data: {
           name: 'Test User',
           email: 'flow@financy.local',
-          password: 'secret',
+          password: 'secret123456',
         },
       },
       contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
@@ -58,7 +58,7 @@ describe('Auth flow', () => {
       variableValues: {
         data: {
           email: 'flow@financy.local',
-          password: 'secret',
+          password: 'secret123456',
         },
       },
       contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
@@ -128,7 +128,7 @@ describe('Auth flow', () => {
         data: {
           name: 'Reuse User',
           email: 'reuse@financy.local',
-          password: 'secret',
+          password: 'secret123456',
         },
       },
       contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },

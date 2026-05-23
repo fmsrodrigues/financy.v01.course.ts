@@ -21,13 +21,15 @@ describe('TransactionService', () => {
       data: {
         name: 'User A',
         email: 'user-a3@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
     const category = await prismaClient.category.create({
       data: {
         name: 'Food',
+        color: 'blue',
+        icon: 'utensils',
         userId: user.id,
       },
     })
@@ -41,8 +43,8 @@ describe('TransactionService', () => {
     })
 
     const listed = await service.list(user.id)
-    expect(listed).toHaveLength(1)
-    expect(listed[0].id).toBe(created.id)
+    expect(listed.items).toHaveLength(1)
+    expect(listed.items[0].id).toBe(created.id)
 
     const updated = await service.update(user.id, created.id, {
       amount: 30,
@@ -62,13 +64,15 @@ describe('TransactionService', () => {
       data: {
         name: 'User A',
         email: 'user-a4@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
     const category = await prismaClient.category.create({
       data: {
         name: 'Salary',
+        color: 'green',
+        icon: 'briefcase-business',
         userId: user.id,
       },
     })
@@ -89,7 +93,7 @@ describe('TransactionService', () => {
       data: {
         name: 'User A',
         email: 'user-a5@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
@@ -97,13 +101,15 @@ describe('TransactionService', () => {
       data: {
         name: 'User B',
         email: 'user-b5@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
     const category = await prismaClient.category.create({
       data: {
         name: 'Travel',
+        color: 'purple',
+        icon: 'car-front',
         userId: userA.id,
       },
     })
@@ -128,7 +134,7 @@ describe('TransactionService', () => {
       data: {
         name: 'User A',
         email: 'user-a6@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
@@ -136,13 +142,15 @@ describe('TransactionService', () => {
       data: {
         name: 'User B',
         email: 'user-b6@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
     const category = await prismaClient.category.create({
       data: {
         name: 'Salary',
+        color: 'green',
+        icon: 'briefcase-business',
         userId: userA.id,
       },
     })

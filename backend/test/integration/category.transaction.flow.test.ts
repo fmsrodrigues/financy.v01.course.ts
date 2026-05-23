@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeEach, beforeAll } from 'vitest'
 import { buildSchema } from 'type-graphql'
 import { createRequire } from 'node:module'
 import { AuthResolver } from '../../src/resolvers/auth.resolver'
@@ -7,22 +7,27 @@ import { TransactionResolver } from '../../src/resolvers/transaction.resolver'
 import { resetDb } from '../helpers/db'
 import { signJwt } from '../../src/utils/jwt'
 import { prismaClient } from '../../prisma/prisma'
+import { GraphQLSchema } from 'graphql'
 
 describe('Category and Transaction flows', () => {
   const require = createRequire(import.meta.url)
   const typeGraphqlRequire = createRequire(require.resolve('type-graphql'))
   const { graphql } = typeGraphqlRequire('graphql') as typeof import('graphql')
+  
+  let schema: GraphQLSchema
+
+  beforeAll(async () => {
+    schema = await buildSchema({
+      resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
+      validate: false,
+    })
+  })
 
   beforeEach(async () => {
     await resetDb()
   })
 
   it('creates and lists categories and transactions for a user', async () => {
-    const schema = await buildSchema({
-      resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
-      validate: false,
-    })
-
     const registerResult = await graphql({
       schema,
       source: `
@@ -34,17 +39,15 @@ describe('Category and Transaction flows', () => {
         data: {
           name: 'Flow User',
           email: 'flow2@financy.local',
-          password: 'secret',
+          password: 'secret123456',
         },
       },
-      contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
-      context: { userId: undefined, token: undefined, req: undefined, res: undefined },
     })
 
     expect(registerResult.errors).toBeUndefined()
-    const userId = registerResult.data?.register?.user?.id as string
+    const userId = (registerResult.data?.register as any)?.user?.id as string
     const token = signJwt({ id: userId, email: 'flow2@financy.local' }, '15m')
-    const authContext = { userId, token, req: {} as never, res: {} as never }
+    const authContext = { userId, token, req: {} as any, res: {} as any }
 
     const createCategoryResult = await graphql({
       schema,
@@ -53,12 +56,12 @@ describe('Category and Transaction flows', () => {
           createCategory(data: $data) { id name }
         }
       `,
-      variableValues: { data: { name: 'Food' } },
+      variableValues: { data: { name: 'Food', color: 'blue', icon: 'utensils' } },
       contextValue: authContext,
-      context: authContext,
     })
 
-    const categoryId = createCategoryResult.data?.createCategory?.id as string
+    expect(createCategoryResult.errors).toBeUndefined()
+    const categoryId = (createCategoryResult.data?.createCategory as any)?.id as string
     expect(categoryId).toBeDefined()
 
     const createTransactionResult = await graphql({
@@ -78,7 +81,6 @@ describe('Category and Transaction flows', () => {
         },
       },
       contextValue: authContext,
-      context: authContext,
     })
 
     expect(createTransactionResult.errors).toBeUndefined()
@@ -87,38 +89,31 @@ describe('Category and Transaction flows', () => {
       schema,
       source: `query { listCategories { id name } }`,
       contextValue: authContext,
-      context: authContext,
     })
 
-    expect(listCategoriesResult.data?.listCategories).toHaveLength(1)
+    expect(listCategoriesResult.data?.listCategories as any).toHaveLength(1)
 
     const listTransactionsResult = await graphql({
       schema,
-      source: `query { listTransactions { id amount type } }`,
+      source: `query { listTransactions { items { id amount type } } }`,
       contextValue: authContext,
-      context: authContext,
     })
 
-    expect(listTransactionsResult.data?.listTransactions).toHaveLength(1)
+    expect((listTransactionsResult.data?.listTransactions as any)?.items).toHaveLength(1)
   })
 
   it('updates and deletes via GraphQL with auth', async () => {
-    const schema = await buildSchema({
-      resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
-      validate: false,
-    })
-
     const user = await prismaClient.user.create({
       data: {
         name: 'Updater',
         email: 'update@financy.local',
-        password: 'secret',
+        password: 'secret123456',
       },
     })
 
     const userId = user.id
     const token = signJwt({ id: userId, email: user.email }, '15m')
-    const authContext = { userId, token, req: {} as never, res: {} as never }
+    const authContext = { userId, token, req: {} as any, res: {} as any }
 
     const createCategoryResult = await graphql({
       schema,
@@ -127,15 +122,12 @@ describe('Category and Transaction flows', () => {
           createCategory(data: $data) { id name }
         }
       `,
-      variableValues: { data: { name: 'Fuel' } },
+      variableValues: { data: { name: 'Fuel', color: 'blue', icon: 'car-front' } },
       contextValue: authContext,
-      context: authContext,
     })
 
-    if (createCategoryResult.errors) {
-      throw new Error(createCategoryResult.errors[0]?.message)
-    }
-    const categoryId = createCategoryResult.data?.createCategory?.id as string
+    expect(createCategoryResult.errors).toBeUndefined()
+    const categoryId = (createCategoryResult.data?.createCategory as any)?.id as string
     expect(categoryId).toBeDefined()
 
     const updateCategoryResult = await graphql({
@@ -147,11 +139,10 @@ describe('Category and Transaction flows', () => {
       `,
       variableValues: { id: categoryId, data: { name: 'Fuel Updated' } },
       contextValue: authContext,
-      context: authContext,
     })
 
     expect(updateCategoryResult.errors).toBeUndefined()
-    expect(updateCategoryResult.data?.updateCategory?.name).toBe('Fuel Updated')
+    expect((updateCategoryResult.data?.updateCategory as any)?.name).toBe('Fuel Updated')
 
     const createTransactionResult = await graphql({
       schema,
@@ -170,10 +161,9 @@ describe('Category and Transaction flows', () => {
         },
       },
       contextValue: authContext,
-      context: authContext,
     })
 
-    const transactionId = createTransactionResult.data?.createTransaction?.id as string
+    const transactionId = (createTransactionResult.data?.createTransaction as any)?.id as string
 
     const updateTransactionResult = await graphql({
       schema,
@@ -184,10 +174,9 @@ describe('Category and Transaction flows', () => {
       `,
       variableValues: { id: transactionId, data: { amount: 60 } },
       contextValue: authContext,
-      context: authContext,
     })
 
-    expect(updateTransactionResult.data?.updateTransaction?.amount).toBe(60)
+    expect((updateTransactionResult.data?.updateTransaction as any)?.amount).toBe(60)
 
     const deleteTransactionResult = await graphql({
       schema,
@@ -198,7 +187,6 @@ describe('Category and Transaction flows', () => {
       `,
       variableValues: { id: transactionId },
       contextValue: authContext,
-      context: authContext,
     })
 
     expect(deleteTransactionResult.data?.deleteTransaction).toBe(true)
@@ -212,34 +200,21 @@ describe('Category and Transaction flows', () => {
       `,
       variableValues: { id: categoryId },
       contextValue: authContext,
-      context: authContext,
     })
 
     expect(deleteCategoryResult.data?.deleteCategory).toBe(true)
   })
 
   it('rejects unauthenticated access', async () => {
-    const schema = await buildSchema({
-      resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
-      validate: false,
-    })
-
     const listCategoriesResult = await graphql({
       schema,
       source: `query { listCategories { id name } }`,
-      contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
-      context: { userId: undefined, token: undefined, req: undefined, res: undefined },
     })
 
     expect(listCategoriesResult.errors?.[0]?.message).toBe('User not authenticated')
   })
 
   it('rejects unauthenticated mutation access', async () => {
-    const schema = await buildSchema({
-      resolvers: [AuthResolver, CategoryResolver, TransactionResolver],
-      validate: false,
-    })
-
     const createCategoryResult = await graphql({
       schema,
       source: `
@@ -247,9 +222,7 @@ describe('Category and Transaction flows', () => {
           createCategory(data: $data) { id }
         }
       `,
-      variableValues: { data: { name: 'Blocked' } },
-      contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
-      context: { userId: undefined, token: undefined, req: undefined, res: undefined },
+      variableValues: { data: { name: 'Blocked', color: 'red', icon: 'tag' } },
     })
 
     expect(createCategoryResult.errors?.[0]?.message).toBe('User not authenticated')

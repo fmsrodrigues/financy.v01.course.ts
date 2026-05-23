@@ -5,8 +5,8 @@ export const IsAuth: MiddlewareFn<GraphqlContext> = async (
   { context },
   next
 ) => {
-  if (!context.userId) {
-    if (context.authError === 'TOKEN_EXPIRED') {
+  if (!context || !context.userId) {
+    if (context?.authError === 'TOKEN_EXPIRED') {
       throw new Error('TOKEN_EXPIRED')
     }
     throw new Error('User not authenticated')

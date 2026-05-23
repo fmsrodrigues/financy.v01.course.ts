@@ -20,11 +20,11 @@ describe('CategoryService', () => {
       data: {
         name: 'User A',
         email: 'user-a@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
-    const created = await service.create(user.id, { name: 'Food' })
+    const created = await service.create(user.id, { name: 'Food', color: 'blue', icon: 'utensils' })
     expect(created.name).toBe('Food')
 
     const listed = await service.list(user.id)
@@ -43,19 +43,19 @@ describe('CategoryService', () => {
         data: {
           name: 'User A',
           email: 'user-a2@financy.local',
-          password: await hashPassword('secret'),
+          password: await hashPassword('secret123'),
         },
       }),
       prismaClient.user.create({
         data: {
           name: 'User B',
           email: 'user-b@financy.local',
-          password: await hashPassword('secret'),
+          password: await hashPassword('secret123'),
         },
       }),
     ])
 
-    const category = await service.create(userA.id, { name: 'Salary' })
+    const category = await service.create(userA.id, { name: 'Salary', color: 'green', icon: 'briefcase-business' })
 
     await expect(service.update(userB.id, category.id, { name: 'Nope' })).rejects.toThrow(
       'Category not found'
@@ -68,11 +68,11 @@ describe('CategoryService', () => {
       data: {
         name: 'User C',
         email: 'user-c@financy.local',
-        password: await hashPassword('secret'),
+        password: await hashPassword('secret123'),
       },
     })
 
-    const category = await service.create(user.id, { name: 'Bills' })
+    const category = await service.create(user.id, { name: 'Bills', color: 'red', icon: 'tag' })
 
     await prismaClient.transaction.create({
       data: {
