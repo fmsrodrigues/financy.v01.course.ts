@@ -15,11 +15,6 @@ export class UserResolver {
     @Ctx() context: GraphqlContext,
     @Arg('data', () => UpdateUserInput) data: UpdateUserInput
   ): Promise<UserModel> {
-    try {
-      return await this.userService.update(context.userId as string, data)
-    } catch (error) {
-      console.error('[user] update failed', { userId: context.userId, data, error })
-      throw error
-    }
+    return this.userService.update(context.userId as string, data)
   }
 }

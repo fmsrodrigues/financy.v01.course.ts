@@ -22,12 +22,34 @@ async function bootstrap() {
 
   const schema = await buildSchema({
     resolvers: [AuthResolver, CategoryResolver, TransactionResolver, UserResolver],
-    validate: false,
+    validate: true,
     emitSchemaFile: './schema.graphql',
   })
 
   const server = new ApolloServer({
     schema,
+    formatError: (formattedError, error) => {
+      // In production, we might want to hide internal error details
+      // For now, we'll just ensure our custom extensions are preserved
+      console.error('[GraphQL Error]', {
+        message: formattedError.message,
+        code: formattedError.extensions?.code,
+        path: formattedError.path,
+      })
+
+      if (formattedError.message.includes('Argument Validation Error')) {
+        return {
+          ...formattedError,
+          message: 'Validation failed',
+          extensions: {
+            ...formattedError.extensions,
+            code: 'BAD_USER_INPUT',
+          },
+        }
+      }
+
+      return formattedError
+    },
   })
 
   await server.start()

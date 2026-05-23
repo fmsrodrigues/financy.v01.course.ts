@@ -1,9 +1,10 @@
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../prisma/prisma'
 import { LoginInput, RefreshTokenInput, RegisterInput } from '../dtos/input/auth.input'
 import { comparePassword, hashPassword } from '../utils/hash'
 import { signJwt, signRefreshJwt, verifyRefreshJwt } from '../utils/jwt'
 import crypto from 'node:crypto'
 import { AuthOutput } from '../dtos/output/auth.output'
+import { AuthError, ConflictError, ValidationError } from '../utils/errors'
 
 const ACCESS_TOKEN_EXPIRES = '15m'
 const REFRESH_TOKEN_EXPIRES = '7d'
@@ -13,10 +14,11 @@ export class AuthService {
     const existingUser = await prismaClient.user.findUnique({
       where: { email: data.email },
     })
-    if (existingUser) throw new Error('Email already registered')
+    if (existingUser) throw new ConflictError('Email already registered')
 
+    // This is now also covered by declarative validation, but keeping it as a safeguard
     if (data.password.length < 8) {
-      throw new Error('Password must be at least 8 characters long')
+      throw new ValidationError('Password must be at least 8 characters long')
     }
 
     const password = await hashPassword(data.password)
@@ -36,10 +38,10 @@ export class AuthService {
     const user = await prismaClient.user.findUnique({
       where: { email: data.email },
     })
-    if (!user) throw new Error('Invalid credentials')
+    if (!user) throw new AuthError('Invalid credentials')
 
     const isValid = await comparePassword(data.password, user.password)
-    if (!isValid) throw new Error('Invalid credentials')
+    if (!isValid) throw new AuthError('Invalid credentials')
 
     return this.generateTokens(user.id, user.email)
   }
@@ -56,22 +58,22 @@ export class AuthService {
 
       if (!stored) {
         console.error('[auth] refresh failed: token not found in db')
-        throw new Error('Invalid refresh token')
+        throw new AuthError('Invalid refresh token')
       }
 
       if (stored.revokedAt) {
         console.error('[auth] refresh failed: token already revoked', { revokedAt: stored.revokedAt })
-        throw new Error('Invalid refresh token')
+        throw new AuthError('Invalid refresh token')
       }
 
       if (stored.expiresAt < new Date()) {
         console.error('[auth] refresh failed: token expired', { expiresAt: stored.expiresAt })
-        throw new Error('Refresh token expired')
+        throw new AuthError('Refresh token expired')
       }
 
       if (stored.id !== payload.tokenId) {
         console.error('[auth] refresh failed: token id mismatch', { storedId: stored.id, payloadId: payload.tokenId })
-        throw new Error('Invalid refresh token')
+        throw new AuthError('Invalid refresh token')
       }
 
       await prismaClient.refreshToken.update({
@@ -82,8 +84,9 @@ export class AuthService {
       console.log('[auth] refresh success: generating new tokens for', payload.email)
       return this.generateTokens(payload.id, payload.email)
     } catch (error) {
+      if (error instanceof AuthError) throw error
       console.error('[auth] refresh method error', error)
-      throw error
+      throw new AuthError('Invalid refresh token')
     }
   }
 

@@ -9,7 +9,7 @@ export class CategoryModel {
   name!: string
 
   @Field(() => String, { nullable: true })
-  description?: string
+  description!: string | null
 
   @Field(() => String)
   color!: string

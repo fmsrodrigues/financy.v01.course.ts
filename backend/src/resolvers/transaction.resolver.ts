@@ -26,16 +26,7 @@ export class TransactionResolver {
     @Arg('data', () => CreateTransactionInput) data: CreateTransactionInput,
     @Ctx() context: GraphqlContext
   ): Promise<TransactionModel> {
-    try {
-      return await this.transactionService.create(context.userId as string, data)
-    } catch (error) {
-      console.error('[transaction] create failed', {
-        userId: context.userId,
-        data,
-        error,
-      })
-      throw error
-    }
+    return this.transactionService.create(context.userId as string, data)
   }
 
   @Mutation(() => TransactionModel)
@@ -45,17 +36,7 @@ export class TransactionResolver {
     @Arg('data', () => UpdateTransactionInput) data: UpdateTransactionInput,
     @Ctx() context: GraphqlContext
   ): Promise<TransactionModel> {
-    try {
-      return await this.transactionService.update(context.userId as string, id, data)
-    } catch (error) {
-      console.error('[transaction] update failed', {
-        userId: context.userId,
-        id,
-        data,
-        error,
-      })
-      throw error
-    }
+    return this.transactionService.update(context.userId as string, id, data)
   }
 
   @Mutation(() => Boolean)
@@ -64,15 +45,6 @@ export class TransactionResolver {
     @Arg('id', () => String) id: string,
     @Ctx() context: GraphqlContext
   ): Promise<boolean> {
-    try {
-      return await this.transactionService.remove(context.userId as string, id)
-    } catch (error) {
-      console.error('[transaction] delete failed', {
-        userId: context.userId,
-        id,
-        error,
-      })
-      throw error
-    }
+    return this.transactionService.remove(context.userId as string, id)
   }
 }
