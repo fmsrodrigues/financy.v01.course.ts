@@ -18,6 +18,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TagPill, iconMap } from "@/components/TagPill"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -45,20 +46,20 @@ const colorOptions = [
 
 export function Categories() {
   const client = useApolloClient()
-  const { data } = useQuery(LIST_CATEGORIES, {
+  const { data, loading: categoriesLoading } = useQuery(LIST_CATEGORIES, {
     fetchPolicy: "cache-and-network"
   })
-  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
+  const { data: transactionsData, loading: transactionsLoading } = useQuery(LIST_TRANSACTIONS, {
     variables: { page: 1, pageSize: 1000 },
     fetchPolicy: "cache-and-network"
   })
   
-  const [createCategory] = useMutation(CREATE_CATEGORY, {
+  const [createCategory, { loading: isCreating }] = useMutation(CREATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
 
-  const [deleteCategory] = useMutation(DELETE_CATEGORY, {
+  const [deleteCategory, { loading: isDeleting }] = useMutation(DELETE_CATEGORY, {
     onCompleted: () => {
       // Refetch all transaction queries (including paginated ones on other pages)
       client.refetchQueries({ include: [LIST_TRANSACTIONS] })
@@ -67,10 +68,13 @@ export function Categories() {
     awaitRefetchQueries: true,
   })
 
-  const [updateCategory] = useMutation(UPDATE_CATEGORY, {
+  const [updateCategory, { loading: isUpdating }] = useMutation(UPDATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
+
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const isLoading = categoriesLoading || transactionsLoading
 
   const form = useForm<z.infer<typeof categorySchema>>({
     resolver: zodResolver(categorySchema),
@@ -157,10 +161,13 @@ export function Categories() {
 
   const handleDeleteCategory = async (id: string) => {
     try {
+      setDeletingId(id)
       await deleteCategory({ variables: { id } })
       toast.success("Categoria removida")
     } catch {
       toast.error("Falha ao remover categoria")
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -271,6 +278,7 @@ export function Categories() {
                 <Button 
                   className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
                   onClick={form.handleSubmit(handleCreateCategory)}
+                  loading={isCreating}
                 >
                   Salvar
                 </Button>
@@ -285,13 +293,13 @@ export function Categories() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex items-center gap-4 p-6">
               <div className="flex h-12 w-12 items-center justify-center">
-                <card.icon className={cn("h-6 w-6", card.iconColor)} />
+                {isLoading && categories.length === 0 ? <Skeleton className="h-6 w-6 rounded-full" /> : <card.icon className={cn("h-6 w-6", card.iconColor)} />}
               </div>
               <div>
                 <div className="text-[28px] font-bold text-gray-800 leading-tight">
-                  {card.value}
+                  {isLoading && categories.length === 0 ? <Skeleton className="h-9 w-12" /> : card.value}
                 </div>
-                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
+                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500 mt-1">
                   {card.label}
                 </div>
               </div>
@@ -301,130 +309,156 @@ export function Categories() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {categories.map((category) => (
-          <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
-            <CardContent className="p-[25px] space-y-6">
-              <div className="items-start flex justify-between">
-                <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", "bg-" + category.color + "-light")}>
-                  <category.Icon className={cn("h-6 w-6", "text-" + category.color + "-dark")} />
+        {isLoading && categories.length === 0 ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i} className="border-gray-200 rounded-[12px] overflow-clip bg-white">
+              <CardContent className="p-[25px] space-y-6">
+                <div className="items-start flex justify-between">
+                  <Skeleton className="h-12 w-12 rounded-lg" />
+                  <div className="flex gap-2">
+                    <Skeleton className="h-9 w-9 rounded-md" />
+                    <Skeleton className="h-9 w-9 rounded-md" />
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 transition-colors group"
-                    onClick={() => category.id && handleDeleteCategory(category.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-base" />
-                  </Button>
-                  <Dialog open={editId === category.id} onOpenChange={(open) => !open && setEditId(null)}>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-colors"
-                        onClick={() => {
-                          setEditId(category.id)
-                          editForm.reset({
-                            name: category.title,
-                            description: category.description,
-                            color: category.color,
-                            icon: category.iconKey,
-                          })
-                        }}
-                      >
-                        <SquarePen className="h-4 w-4 text-gray-600" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
-                      <DialogHeader>
-                        <DialogTitle className="text-xl font-bold">Editar categoria</DialogTitle>
-                        <DialogDescription className="text-gray-500">Atualize os dados da categoria</DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-6 mt-4">
-                        <div className="space-y-2">
-                          <Label className="font-semibold text-gray-700">Nome</Label>
-                          <Input {...editForm.register("name")} />
-                          {editForm.formState.errors.name && (
-                            <p className="text-xs text-red-500">{editForm.formState.errors.name.message}</p>
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="font-semibold text-gray-700">Descrição</Label>
-                          <Input placeholder="Descrição da categoria" {...editForm.register("description")} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="font-semibold text-gray-700">Ícone</Label>
-                          <div className="grid grid-cols-8 gap-2">
-                            {iconOptions.map((item) => (
-                              <button
-                                key={item.key}
-                                type="button"
-                                className={cn(
-                                  "flex h-10 w-10 items-center justify-center rounded-md border transition-all",
-                                  editForm.watch("icon") === item.key
-                                    ? "border-[#1f6f43] bg-green-light/20 ring-1 ring-[#1f6f43]"
-                                    : "border-gray-200 hover:border-gray-300"
-                                )}
-                                onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
-                              >
-                                <item.Icon className="h-4 w-4" />
-                              </button>
-                            ))}
+                <div>
+                  <Skeleton className="h-7 w-3/4" />
+                  <Skeleton className="h-4 w-full mt-2" />
+                </div>
+                <div className="flex items-center justify-between pt-2">
+                  <Skeleton className="h-7 w-20 rounded-full" />
+                  <Skeleton className="h-4 w-12" />
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          categories.map((category) => (
+            <Card key={category.id} className="border-gray-200 rounded-[12px] overflow-clip bg-white group transition-all hover:border-[#1f6f43]/30">
+              <CardContent className="p-[25px] space-y-6">
+                <div className="items-start flex justify-between">
+                  <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg", "bg-" + category.color + "-light")}>
+                    <category.Icon className={cn("h-6 w-6", "text-" + category.color + "-dark")} />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 transition-colors group"
+                      onClick={() => category.id && handleDeleteCategory(category.id)}
+                      loading={deletingId === category.id}
+                    >
+                      {deletingId !== category.id && <Trash2 className="h-4 w-4 text-red-base" />}
+                    </Button>
+                    <Dialog open={editId === category.id} onOpenChange={(open) => !open && setEditId(null)}>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-colors"
+                          onClick={() => {
+                            setEditId(category.id)
+                            editForm.reset({
+                              name: category.title,
+                              description: category.description,
+                              color: category.color,
+                              icon: category.iconKey,
+                            })
+                          }}
+                        >
+                          <SquarePen className="h-4 w-4 text-gray-600" />
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md p-8 [&>button]:border [&>button]:border-gray-200 [&>button]:rounded-md [&>button]:p-1 [&>button]:right-6 [&>button]:top-6">
+                        <DialogHeader>
+                          <DialogTitle className="text-xl font-bold">Editar categoria</DialogTitle>
+                          <DialogDescription className="text-gray-500">Atualize os dados da categoria</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-6 mt-4">
+                          <div className="space-y-2">
+                            <Label className="font-semibold text-gray-700">Nome</Label>
+                            <Input {...editForm.register("name")} />
+                            {editForm.formState.errors.name && (
+                              <p className="text-xs text-red-500">{editForm.formState.errors.name.message}</p>
+                            )}
                           </div>
-                          {editForm.formState.errors.icon && (
-                            <p className="text-xs text-red-500">{editForm.formState.errors.icon.message}</p>
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="font-semibold text-gray-700">Cor</Label>
-                          <div className="flex gap-2 w-full">
-                            {colorOptions.map((color) => (
-                              <button
-                                key={color.key}
-                                type="button"
-                                className={cn(
-                                  "h-10 flex-1 rounded-md border transition-all flex items-center justify-center bg-white p-1",
-                                  editForm.watch("color") === color.key
-                                    ? "border-green-500 border-2"
-                                    : "border-gray-200"
-                                )}
-                                onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
-                              >
-                                <div className={cn("w-full h-full rounded-sm", color.preview)} />
-                              </button>
-                            ))}
+                          <div className="space-y-2">
+                            <Label className="font-semibold text-gray-700">Descrição</Label>
+                            <Input placeholder="Descrição da categoria" {...editForm.register("description")} />
                           </div>
-                          {editForm.formState.errors.color && (
-                            <p className="text-xs text-red-500">{editForm.formState.errors.color.message}</p>
-                          )}
+                          <div className="space-y-2">
+                            <Label className="font-semibold text-gray-700">Ícone</Label>
+                            <div className="grid grid-cols-8 gap-2">
+                              {iconOptions.map((item) => (
+                                <button
+                                  key={item.key}
+                                  type="button"
+                                  className={cn(
+                                    "flex h-10 w-10 items-center justify-center rounded-md border transition-all",
+                                    editForm.watch("icon") === item.key
+                                      ? "border-[#1f6f43] bg-green-light/20 ring-1 ring-[#1f6f43]"
+                                      : "border-gray-200 hover:border-gray-300"
+                                  )}
+                                  onClick={() => editForm.setValue("icon", item.key, { shouldValidate: true })}
+                                >
+                                  <item.Icon className="h-4 w-4" />
+                                </button>
+                              ))}
+                            </div>
+                            {editForm.formState.errors.icon && (
+                              <p className="text-xs text-red-500">{editForm.formState.errors.icon.message}</p>
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="font-semibold text-gray-700">Cor</Label>
+                            <div className="flex gap-2 w-full">
+                              {colorOptions.map((color) => (
+                                <button
+                                  key={color.key}
+                                  type="button"
+                                  className={cn(
+                                    "h-10 flex-1 rounded-md border transition-all flex items-center justify-center bg-white p-1",
+                                    editForm.watch("color") === color.key
+                                      ? "border-green-500 border-2"
+                                      : "border-gray-200"
+                                  )}
+                                  onClick={() => editForm.setValue("color", color.key, { shouldValidate: true })}
+                                >
+                                  <div className={cn("w-full h-full rounded-sm", color.preview)} />
+                                </button>
+                              ))}
+                            </div>
+                            {editForm.formState.errors.color && (
+                              <p className="text-xs text-red-500">{editForm.formState.errors.color.message}</p>
+                            )}
+                          </div>
+                          <div className="pt-2">
+                            <Button 
+                              className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
+                              onClick={editForm.handleSubmit(handleUpdateCategory)}
+                              loading={isUpdating}
+                            >
+                              Salvar
+                            </Button>
+                          </div>
                         </div>
-                        <div className="pt-2">
-                          <Button 
-                            className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
-                            onClick={editForm.handleSubmit(handleUpdateCategory)}
-                          >
-                            Salvar
-                          </Button>
-                        </div>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                 </div>
-              </div>
-              <div className="min-h-[4.5rem]">
-                <div className="text-xl font-bold text-gray-800">
-                  {category.title}
+                <div className="min-h-[4.5rem]">
+                  <div className="text-xl font-bold text-gray-800">
+                    {category.title}
+                  </div>
+                  <div className="text-sm text-gray-500 mt-1 line-clamp-2">{category.description}</div>
                 </div>
-                <div className="text-sm text-gray-500 mt-1 line-clamp-2">{category.description}</div>
-              </div>
-              <div className="flex items-center justify-between pt-2">
-                <TagPill label={category.tag} color={category.color} />
-                <span className="text-sm font-medium text-gray-500">{category.count}</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                <div className="flex items-center justify-between pt-2">
+                  <TagPill label={category.tag} color={category.color} />
+                  <span className="text-sm font-medium text-gray-500">{category.count}</span>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
         {categories.length === 0 && (
           <div className="col-span-full flex items-center justify-center py-20 text-sm text-gray-500">
             Nenhuma categoria cadastrada

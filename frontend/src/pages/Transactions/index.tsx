@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import {
   CREATE_TRANSACTION,
@@ -79,21 +80,17 @@ export function Transactions() {
     fetchPolicy: "cache-and-network",
   })
   
-  const { data: allTransactionsData } = useQuery(LIST_TRANSACTIONS, {
-    variables: { page: 1, pageSize: 1000 },
-    fetchPolicy: "cache-and-network",
-  })
   const { data: categoriesData } = useQuery(LIST_CATEGORIES, {
     fetchPolicy: "cache-and-network",
   })
   
-  const [deleteTransaction] = useMutation(DELETE_TRANSACTION, {
+  const [deleteTransaction, { loading: isDeleting }] = useMutation(DELETE_TRANSACTION, {
     onCompleted: () => {
       client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
     },
     awaitRefetchQueries: true,
   })
-  const [updateTransaction] = useMutation(UPDATE_TRANSACTION, {
+  const [updateTransaction, { loading: isUpdating }] = useMutation(UPDATE_TRANSACTION, {
     onCompleted: () => {
       client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
     },
@@ -101,6 +98,7 @@ export function Transactions() {
   })
 
   const [editId, setEditId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const editForm = useForm<z.infer<typeof transactionSchema>>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -122,7 +120,7 @@ export function Transactions() {
     },
   })
 
-  const [createTransaction] = useMutation(CREATE_TRANSACTION, {
+  const [createTransaction, { loading: isCreating }] = useMutation(CREATE_TRANSACTION, {
     onCompleted: () => {
       client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
     },
@@ -131,10 +129,13 @@ export function Transactions() {
 
   const handleDelete = async (id: string) => {
     try {
+      setDeletingId(id)
       await deleteTransaction({ variables: { id } })
       toast.success("Transação removida")
     } catch (error) {
       toast.error("Falha ao remover transação")
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -391,6 +392,7 @@ export function Transactions() {
                 <Button 
                   className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
                   onClick={createForm.handleSubmit(handleCreateTransaction)}
+                  loading={isCreating}
                 >
                   Salvar
                 </Button>
@@ -453,7 +455,7 @@ export function Transactions() {
                   <SelectItem value="all">Todos</SelectItem>
                   {Array.from(
                     new Set(
-                      (allTransactionsData?.listTransactions?.items ?? []).map((item: any) =>
+                      (data?.listTransactions?.items ?? []).map((item: any) =>
                         new Date(item.date).toISOString().slice(0, 7)
                       )
                     )
@@ -490,12 +492,41 @@ export function Transactions() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-gray-200 relative min-h-[400px]">
-            {loading && (
-              <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-              </div>
-            )}
-            {tableRows.map((row: any) => (
+            {loading && tableRows.length === 0 ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-8 items-center gap-4 px-6 py-5 h-20 text-[14px]"
+                >
+                  <div className="col-span-3 flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-lg" />
+                    <Skeleton className="h-4 w-48" />
+                  </div>
+                  <div className="flex justify-center">
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <div className="col-span-1 flex justify-center">
+                    <Skeleton className="h-8 w-24 rounded-full" />
+                  </div>
+                  <div className="flex justify-center">
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                  </div>
+                  <div className="flex justify-end">
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <div className="flex justify-end">
+                    <Skeleton className="h-9 w-9 rounded-md" />
+                  </div>
+                </div>
+              ))
+            ) : (
+              <>
+                {loading && (
+                  <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                  </div>
+                )}
+                {tableRows.map((row: any) => (
                 <div
                   key={row.id}
                   className="grid grid-cols-8 items-center gap-4 px-6 py-5 h-20 text-[14px]"
@@ -525,8 +556,9 @@ export function Transactions() {
                     size="icon"
                     className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 group"
                     onClick={() => row.id && handleDelete(row.id)}
+                    loading={deletingId === row.id}
                   >
-                    <Trash2 className="h-4 w-4 text-red-base" />
+                    {deletingId !== row.id && <Trash2 className="h-4 w-4 text-red-base" />}
                   </Button>
                   <Dialog open={editId === row.id} onOpenChange={(open) => !open && setEditId(null)}>
                     <DialogTrigger asChild>
@@ -661,6 +693,7 @@ export function Transactions() {
                           <Button 
                             className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
                             onClick={editForm.handleSubmit(handleUpdate)}
+                            loading={isUpdating}
                           >
                             Salvar
                           </Button>
@@ -670,8 +703,11 @@ export function Transactions() {
                   </Dialog>
                 </div>
               </div>
-            ))}
-            {tableRows.length === 0 && !loading && (
+              ))}
+              </>
+              )}
+              {tableRows.length === 0 && !loading && (
+
               <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
                 Nenhuma transação cadastrada
               </div>

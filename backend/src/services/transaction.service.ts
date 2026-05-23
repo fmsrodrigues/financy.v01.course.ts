@@ -9,8 +9,8 @@ export class TransactionService {
 
     if (filters?.search) {
       where.OR = [
-        { description: { contains: filters.search, mode: 'insensitive' } },
-        { category: { name: { contains: filters.search, mode: 'insensitive' } } },
+        { description: { contains: filters.search } },
+        { category: { name: { contains: filters.search } } },
       ]
     }
 

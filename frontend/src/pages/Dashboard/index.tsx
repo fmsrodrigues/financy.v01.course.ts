@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import { CREATE_TRANSACTION, LIST_CATEGORIES, LIST_TRANSACTIONS } from "@/lib/graphql/queries"
 import { transactionSchema } from "@/lib/forms"
@@ -36,20 +37,22 @@ export function Dashboard() {
   const client = useApolloClient()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-  const { data: categoriesData } = useQuery(LIST_CATEGORIES, {
+  const { data: categoriesData, loading: categoriesLoading } = useQuery(LIST_CATEGORIES, {
     fetchPolicy: "cache-and-network"
   })
-  const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
+  const { data: transactionsData, loading: transactionsLoading } = useQuery(LIST_TRANSACTIONS, {
     variables: { page: 1, pageSize: 1000 }, // Get all for total calculation, but we'll show only 5
     fetchPolicy: "cache-and-network"
   })
   
-  const [createTransaction] = useMutation(CREATE_TRANSACTION, {
+  const [createTransaction, { loading: isCreating }] = useMutation(CREATE_TRANSACTION, {
     onCompleted: () => {
       client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
     },
     awaitRefetchQueries: true,
   })
+
+  const isLoading = categoriesLoading || transactionsLoading
 
   const form = useForm<z.infer<typeof transactionSchema>>({
     resolver: zodResolver(transactionSchema),
@@ -185,7 +188,7 @@ export function Dashboard() {
                 </div>
               </div>
               <div className="text-[28px] font-bold text-gray-800">
-                {card.value}
+                {isLoading && transactions.length === 0 ? <Skeleton className="h-9 w-32" /> : card.value}
               </div>
             </CardContent>
           </Card>
@@ -203,7 +206,27 @@ export function Dashboard() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-gray-200">
-              {recentTransactions.map((item: any) => (
+              {isLoading && recentTransactions.length === 0 ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20">
+                    <div className="col-span-3 flex items-center gap-4">
+                      <Skeleton className="h-10 w-10 rounded-lg" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                    </div>
+                    <div className="col-span-1 flex justify-start">
+                      <Skeleton className="h-7 w-24 rounded-full" />
+                    </div>
+                    <div className="col-span-2 flex items-center justify-end gap-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-4 w-4 rounded-full" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                recentTransactions.map((item: any) => (
                 <div key={item.id} className="grid grid-cols-6 items-center gap-4 px-6 py-5 h-20">
                   <div className="col-span-3 flex items-center gap-4">
                     <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", "bg-" + item.iconColor + "-light")}>
@@ -228,7 +251,7 @@ export function Dashboard() {
                     )}
                   </div>
                 </div>
-              ))}
+              )))}
               {recentTransactions.length === 0 && (
                 <div className="flex items-center justify-center px-6 py-12 text-sm text-gray-500">
                   Nenhuma transação cadastrada
@@ -377,6 +400,7 @@ export function Dashboard() {
                       <Button 
                         className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
                         onClick={form.handleSubmit(handleCreateTransaction)}
+                        loading={isCreating}
                       >
                         Salvar
                       </Button>
@@ -397,16 +421,26 @@ export function Dashboard() {
             </Link>
           </CardHeader>
           <CardContent className="p-6 space-y-5">
-            {categorySummary.map((category: any) => (
-              <div key={category.label} className="flex items-center gap-1">
-                <TagPill label={category.label} color={category.color} />
-                <span className="flex-1 text-right text-sm text-gray-500">{category.items}</span>
-                <span className="w-[88px] text-right text-sm font-semibold text-gray-800">
-                  {category.total}
-                </span>
-              </div>
-            ))}
-            {categorySummary.length === 0 && (
+            {isLoading && categorySummary.length === 0 ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-1">
+                  <Skeleton className="h-7 w-24 rounded-full" />
+                  <Skeleton className="h-4 w-12 ml-auto" />
+                  <Skeleton className="h-4 w-20 ml-2" />
+                </div>
+              ))
+            ) : (
+              categorySummary.map((category: any) => (
+                <div key={category.label} className="flex items-center gap-1">
+                  <TagPill label={category.label} color={category.color} />
+                  <span className="flex-1 text-right text-sm text-gray-500">{category.items}</span>
+                  <span className="w-[88px] text-right text-sm font-semibold text-gray-800">
+                    {category.total}
+                  </span>
+                </div>
+              ))
+            )}
+            {categorySummary.length === 0 && !isLoading && (
               <div className="flex items-center justify-center py-8 text-sm text-gray-500">
                 Nenhuma categoria cadastrada
               </div>
