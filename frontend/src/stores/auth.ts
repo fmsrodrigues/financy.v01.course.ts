@@ -1,5 +1,4 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
 
 type User = {
   id: string
@@ -19,32 +18,43 @@ type AuthState = {
 
 const STORAGE_KEY = "financy:auth"
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      token: undefined,
-      refreshToken: undefined,
-      user: undefined,
-      isAuthenticated: false,
-      setAuth: ({ token, refreshToken, user }) => {
-        set({ token, refreshToken, user, isAuthenticated: true })
-      },
-      setTokens: ({ token, refreshToken }) => {
-        set({ token, refreshToken, isAuthenticated: Boolean(refreshToken) })
-      },
-      logout: () => {
-        set({ token: undefined, refreshToken: undefined, user: undefined, isAuthenticated: false })
-      },
-    }),
-    {
-      name: STORAGE_KEY,
-      onRehydrateStorage: () => (state) => {
-        if (state) {
-          // Sync isAuthenticated with refreshToken presence
-          state.isAuthenticated = Boolean(state.refreshToken)
-        }
-      },
-    }
-  )
-)
+const loadAuth = () => {
+  if (typeof window === "undefined") return undefined
+  const raw = localStorage.getItem(STORAGE_KEY)
+  if (!raw) return undefined
+  try {
+    return JSON.parse(raw) as { token: string; refreshToken: string; user: User }
+  } catch {
+    return undefined
+  }
+}
 
+export const useAuthStore = create<AuthState>((set, get) => {
+  const cached = loadAuth()
+
+  return {
+    token: cached?.token,
+    refreshToken: cached?.refreshToken,
+    user: cached?.user,
+    isAuthenticated: Boolean(cached?.refreshToken), // Authenticated if refresh token exists
+    setAuth: ({ token, refreshToken, user }) => {
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, refreshToken, user }))
+      }
+      set({ token, refreshToken, user, isAuthenticated: true })
+    },
+    setTokens: ({ token, refreshToken }) => {
+      const user = get().user // Use current state instead of reading from disk
+      if (typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, refreshToken, user }))
+      }
+      set({ token, refreshToken, user, isAuthenticated: Boolean(refreshToken) })
+    },
+    logout: () => {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(STORAGE_KEY)
+      }
+      set({ token: undefined, refreshToken: undefined, user: undefined, isAuthenticated: false })
+    },
+  }
+})
