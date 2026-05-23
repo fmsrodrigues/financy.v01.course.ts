@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useMutation, useQuery } from "@apollo/client/react"
+import { useMutation, useQuery, useApolloClient } from "@apollo/client/react"
 import { toast } from "sonner"
 import { 
   Plus, 
@@ -44,19 +44,29 @@ const colorOptions = [
 ]
 
 export function Categories() {
-  const { data } = useQuery(LIST_CATEGORIES)
+  const client = useApolloClient()
+  const { data } = useQuery(LIST_CATEGORIES, {
+    fetchPolicy: "cache-and-network"
+  })
   const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
-    variables: { page: 1, pageSize: 1000 }
+    variables: { page: 1, pageSize: 1000 },
+    fetchPolicy: "cache-and-network"
   })
   
   const [createCategory] = useMutation(CREATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
+
   const [deleteCategory] = useMutation(DELETE_CATEGORY, {
-    refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
+    onCompleted: () => {
+      // Refetch all transaction queries (including paginated ones on other pages)
+      client.refetchQueries({ include: [LIST_TRANSACTIONS] })
+    },
+    refetchQueries: [{ query: LIST_CATEGORIES }],
     awaitRefetchQueries: true,
   })
+
   const [updateCategory] = useMutation(UPDATE_CATEGORY, {
     refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,

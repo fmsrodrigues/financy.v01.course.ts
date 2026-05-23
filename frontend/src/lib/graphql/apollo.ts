@@ -32,6 +32,7 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
         const { refreshToken, logout, setTokens } = useAuthStore.getState()
 
         if (!refreshToken) {
+          apolloClient.clearStore().catch(console.error)
           logout()
           return
         }
@@ -61,13 +62,13 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
                 setTokens(data)
                 resolvePendingRequests(data.token)
               } else {
-                apolloClient.clearStore()
+                apolloClient.clearStore().catch(console.error)
                 logout()
                 resolvePendingRequests(null)
               }
             })
             .catch(() => {
-              apolloClient.clearStore()
+              apolloClient.clearStore().catch(console.error)
               logout()
               resolvePendingRequests(null)
             })

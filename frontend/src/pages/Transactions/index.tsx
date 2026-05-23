@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useMutation, useQuery } from "@apollo/client/react"
+import { useMutation, useQuery, useApolloClient } from "@apollo/client/react"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils"
 const PAGE_SIZE = 10
 
 export function Transactions() {
+  const client = useApolloClient()
   const [search, setSearch] = useState("")
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
@@ -75,27 +76,27 @@ export function Transactions() {
       pageSize: PAGE_SIZE,
       filters,
     },
+    fetchPolicy: "cache-and-network",
   })
   
   const { data: allTransactionsData } = useQuery(LIST_TRANSACTIONS, {
-    variables: { page: 1, pageSize: 1000 }
+    variables: { page: 1, pageSize: 1000 },
+    fetchPolicy: "cache-and-network",
   })
-  const { data: categoriesData } = useQuery(LIST_CATEGORIES)
+  const { data: categoriesData } = useQuery(LIST_CATEGORIES, {
+    fetchPolicy: "cache-and-network",
+  })
   
   const [deleteTransaction] = useMutation(DELETE_TRANSACTION, {
-    refetchQueries: [
-      { query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } },
-      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
-      { query: LIST_CATEGORIES }
-    ],
+    onCompleted: () => {
+      client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
+    },
     awaitRefetchQueries: true,
   })
   const [updateTransaction] = useMutation(UPDATE_TRANSACTION, {
-    refetchQueries: [
-      { query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } },
-      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
-      { query: LIST_CATEGORIES }
-    ],
+    onCompleted: () => {
+      client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
+    },
     awaitRefetchQueries: true,
   })
 
@@ -122,11 +123,9 @@ export function Transactions() {
   })
 
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    refetchQueries: [
-      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: PAGE_SIZE, filters } },
-      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
-      { query: LIST_CATEGORIES }
-    ],
+    onCompleted: () => {
+      client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
+    },
     awaitRefetchQueries: true,
   })
 
@@ -534,7 +533,7 @@ export function Transactions() {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200"
+                        className="h-9 w-9 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-colors"
                         onClick={() => openEdit(row)}
                       >
                         <SquarePen className="h-4 w-4" />

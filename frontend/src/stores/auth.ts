@@ -36,7 +36,7 @@ export const useAuthStore = create<AuthState>((set) => {
     token: cached?.token,
     refreshToken: cached?.refreshToken,
     user: cached?.user,
-    isAuthenticated: Boolean(cached?.token),
+    isAuthenticated: Boolean(cached?.refreshToken), // Authenticated if refresh token exists
     setAuth: ({ token, refreshToken, user }) => {
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, refreshToken, user }))
@@ -49,7 +49,7 @@ export const useAuthStore = create<AuthState>((set) => {
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, refreshToken, user }))
       }
-      set({ token, refreshToken, user, isAuthenticated: Boolean(token) })
+      set({ token, refreshToken, user, isAuthenticated: Boolean(refreshToken) })
     },
     logout: () => {
       if (typeof window !== "undefined") {

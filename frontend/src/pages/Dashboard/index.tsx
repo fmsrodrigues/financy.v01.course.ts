@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useMutation, useQuery } from "@apollo/client/react"
+import { useMutation, useQuery, useApolloClient } from "@apollo/client/react"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { Link } from "react-router-dom"
@@ -33,15 +33,21 @@ import { formatCurrencyInput, formatDateInput, parseCurrency, parseDateInput } f
 import { cn } from "@/lib/utils"
 
 export function Dashboard() {
+  const client = useApolloClient()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-  const { data: categoriesData } = useQuery(LIST_CATEGORIES)
+  const { data: categoriesData } = useQuery(LIST_CATEGORIES, {
+    fetchPolicy: "cache-and-network"
+  })
   const { data: transactionsData } = useQuery(LIST_TRANSACTIONS, {
-    variables: { page: 1, pageSize: 1000 } // Get all for total calculation, but we'll show only 5
+    variables: { page: 1, pageSize: 1000 }, // Get all for total calculation, but we'll show only 5
+    fetchPolicy: "cache-and-network"
   })
   
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }, { query: LIST_CATEGORIES }],
+    onCompleted: () => {
+      client.refetchQueries({ include: [LIST_TRANSACTIONS, LIST_CATEGORIES] })
+    },
     awaitRefetchQueries: true,
   })
 
@@ -159,11 +165,12 @@ export function Dashboard() {
       return {
         label: category.name,
         color: category.color,
-        items: categoryTransactions.length + " itens",
+        count: categoryTransactions.length,
+        items: categoryTransactions.length === 1 ? "1 item" : categoryTransactions.length + " itens",
         total: "R$ " + total.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
       }
     }
-  ).sort((a: any, b: any) => b.items.localeCompare(a.items)).slice(0, 5)
+  ).sort((a: any, b: any) => b.count - a.count)
 
   return (
     <div className="space-y-6">
