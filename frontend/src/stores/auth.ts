@@ -29,7 +29,7 @@ const loadAuth = () => {
   }
 }
 
-export const useAuthStore = create<AuthState>((set) => {
+export const useAuthStore = create<AuthState>((set, get) => {
   const cached = loadAuth()
 
   return {
@@ -44,8 +44,7 @@ export const useAuthStore = create<AuthState>((set) => {
       set({ token, refreshToken, user, isAuthenticated: true })
     },
     setTokens: ({ token, refreshToken }) => {
-      const current = loadAuth()
-      const user = current?.user
+      const user = get().user // Use current state instead of reading from disk
       if (typeof window !== "undefined") {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, refreshToken, user }))
       }

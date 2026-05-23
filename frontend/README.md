@@ -1,73 +1,45 @@
-# React + TypeScript + Vite
+# Financy Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Financy Frontend is a modern React application providing a clean, intuitive, and responsive interface for personal financial management.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Framework:** React + Vite
+- **Data Fetching:** Apollo Client (GraphQL)
+- **Styling:** Tailwind CSS + shadcn/ui
+- **Icons:** Lucide Icons
+- **State Management:** Zustand
+- **Forms:** React Hook Form + Zod
+- **Routing:** React Router
 
-## React Compiler
+## Setup Instructions
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1.  **Install Dependencies:**
+    ```bash
+    pnpm install
+    ```
 
-## Expanding the ESLint configuration
+2.  **Environment Variables:**
+    Create a `.env` file based on `.env.example`:
+    ```env
+    VITE_BACKEND_URL="http://localhost:4000/graphql"
+    ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+3.  **Run in Development:**
+    ```bash
+    pnpm dev
+    ```
+    The application will be available at `http://localhost:5173`.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Key Features & UI Logic
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Smart Pagination:** The transactions table uses a sliding window pagination (showing max 5 buttons) for large datasets.
+- **Silent Refresh:** The application implements a sophisticated Apollo Link that catches `TOKEN_EXPIRED` errors, automatically refreshes the session, and retries the failed request.
+- **Consistent Visuals:** Categories icons and colors are propagated throughout the app, including the Dashboard sidebar and Transaction lists.
+- **Data Synchronization:** Uses a `cache-and-network` policy and strategic `refetchQueries` to ensure the UI is always up-to-date after any modification.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Available Scripts
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **`pnpm build`**: Builds the production-ready application.
+- **`pnpm lint`**: Runs ESLint to check for code quality issues.
+- **`pnpm preview`**: Serves the production build locally.

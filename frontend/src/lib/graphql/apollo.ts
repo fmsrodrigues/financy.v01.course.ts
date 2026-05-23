@@ -8,6 +8,10 @@ const httpLink = createHttpLink({
 })
 
 const authLink = setContext((_, { headers }) => {
+  if (headers?.authorization) {
+    return { headers }
+  }
+
   const { token } = useAuthStore.getState()
   return {
     headers: {
@@ -21,23 +25,27 @@ let isRefreshing = false
 let pendingRequests: any[] = []
 
 const resolvePendingRequests = (token: string | null) => {
-  pendingRequests.map((callback) => callback(token))
+  pendingRequests.forEach((callback) => callback(token))
   pendingRequests = []
 }
 
 const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
   if (graphQLErrors) {
     for (const error of graphQLErrors) {
+      console.log("[Apollo Error]", { message: error.message, operation: operation.operationName })
+
       if (error.message === "User not authenticated" || error.message === "Invalid token" || error.message === "TOKEN_EXPIRED") {
         const { refreshToken, logout, setTokens } = useAuthStore.getState()
 
         if (!refreshToken) {
+          console.warn("[Auth] No refresh token available, logging out")
           apolloClient.clearStore().catch(console.error)
           logout()
           return
         }
 
         if (!isRefreshing) {
+          console.log("[Auth] Initiating silent token refresh...")
           isRefreshing = true
 
           fetch(import.meta.env.VITE_BACKEND_URL, {
@@ -55,19 +63,28 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
               variables: { data: { refreshToken } },
             }),
           })
-            .then((res) => res.json())
+            .then(async (res) => {
+              if (!res.ok) {
+                const text = await res.text()
+                throw new Error("Refresh network request failed: " + res.status + " " + text)
+              }
+              return res.json()
+            })
             .then((result) => {
               const data = result.data?.refreshToken
               if (data) {
+                console.log("[Auth] Refresh successful, updating tokens")
                 setTokens(data)
                 resolvePendingRequests(data.token)
               } else {
+                console.error("[Auth] Refresh failed: GraphQL error", result.errors)
                 apolloClient.clearStore().catch(console.error)
                 logout()
                 resolvePendingRequests(null)
               }
             })
-            .catch(() => {
+            .catch((err) => {
+              console.error("[Auth] Refresh fatal error:", err)
               apolloClient.clearStore().catch(console.error)
               logout()
               resolvePendingRequests(null)
@@ -77,9 +94,11 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
             })
         }
 
+        console.log("[Auth] Queuing request for retry:", operation.operationName)
         return new Observable((observer) => {
           pendingRequests.push((token: string | null) => {
             if (token) {
+              console.log("[Auth] Retrying queued request:", operation.operationName)
               operation.setContext(({ headers = {} }: any) => ({
                 headers: {
                   ...headers,

@@ -45,21 +45,46 @@ export class AuthService {
   }
 
   async refresh(data: RefreshTokenInput): Promise<AuthOutput> {
-    const payload = verifyRefreshJwt(data.refreshToken)
-    const stored = await prismaClient.refreshToken.findUnique({
-      where: { token: data.refreshToken },
-      include: { user: true },
-    })
-    if (!stored || stored.revokedAt) throw new Error('Invalid refresh token')
-    if (stored.expiresAt < new Date()) throw new Error('Refresh token expired')
-    if (stored.id !== payload.tokenId) throw new Error('Invalid refresh token')
+    try {
+      const payload = verifyRefreshJwt(data.refreshToken)
+      console.log('[auth] refresh payload verified', { payload })
 
-    await prismaClient.refreshToken.update({
-      where: { token: data.refreshToken },
-      data: { revokedAt: new Date() },
-    })
+      const stored = await prismaClient.refreshToken.findUnique({
+        where: { token: data.refreshToken },
+        include: { user: true },
+      })
 
-    return this.generateTokens(payload.id, payload.email)
+      if (!stored) {
+        console.error('[auth] refresh failed: token not found in db')
+        throw new Error('Invalid refresh token')
+      }
+
+      if (stored.revokedAt) {
+        console.error('[auth] refresh failed: token already revoked', { revokedAt: stored.revokedAt })
+        throw new Error('Invalid refresh token')
+      }
+
+      if (stored.expiresAt < new Date()) {
+        console.error('[auth] refresh failed: token expired', { expiresAt: stored.expiresAt })
+        throw new Error('Refresh token expired')
+      }
+
+      if (stored.id !== payload.tokenId) {
+        console.error('[auth] refresh failed: token id mismatch', { storedId: stored.id, payloadId: payload.tokenId })
+        throw new Error('Invalid refresh token')
+      }
+
+      await prismaClient.refreshToken.update({
+        where: { token: data.refreshToken },
+        data: { revokedAt: new Date() },
+      })
+
+      console.log('[auth] refresh success: generating new tokens for', payload.email)
+      return this.generateTokens(payload.id, payload.email)
+    } catch (error) {
+      console.error('[auth] refresh method error', error)
+      throw error
+    }
   }
 
   async logout(data: RefreshTokenInput): Promise<boolean> {
