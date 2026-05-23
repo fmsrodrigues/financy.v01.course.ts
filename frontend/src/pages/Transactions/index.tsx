@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TagPill, iconMap } from "@/components/TagPill"
 import { TypeChip } from "@/components/TypeChip"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import { LIST_TRANSACTIONS } from "@/lib/graphql/queries"
 import { cn } from "@/lib/utils"
@@ -38,6 +39,7 @@ export function Transactions() {
   
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const filters = useMemo(() => {
     const normalizedType = typeFilter === "income" ? "INCOME" : typeFilter === "expense" ? "EXPENSE" : undefined
@@ -232,11 +234,16 @@ export function Transactions() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {loading && tableRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-10 text-center text-gray-500">
-                      Carregando transações...
-                    </td>
-                  </tr>
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i}>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-32" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-8 w-24 rounded-full" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-16" /></td>
+                      <td className="px-6 py-4 text-right"><Skeleton className="h-8 w-8 ml-auto" /></td>
+                    </tr>
+                  ))
                 ) : tableRows.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-10 text-center text-gray-500">
@@ -268,9 +275,14 @@ export function Transactions() {
                             variant="outline"
                             size="icon"
                             className="h-9 w-9 border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 transition-colors"
-                            onClick={() => deleteTransaction(row.id)}
+                            onClick={async () => {
+                              setDeletingId(row.id)
+                              await deleteTransaction(row.id)
+                              setDeletingId(null)
+                            }}
+                            loading={deletingId === row.id}
                           >
-                            <Trash2 className="h-4 w-4 text-red-base" />
+                            {deletingId !== row.id && <Trash2 className="h-4 w-4 text-red-base" />}
                           </Button>
                           
                           <TransactionModal

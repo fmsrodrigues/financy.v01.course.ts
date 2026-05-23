@@ -104,10 +104,10 @@ export function CategoryForm({ initialValues, onSubmit, isLoading }: CategoryFor
       <div className="pt-2">
         <Button 
           type="submit"
-          disabled={isLoading}
+          loading={isLoading}
           className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 font-bold text-white rounded-xl text-base" 
         >
-          {isLoading ? "Salvando..." : "Salvar"}
+          Salvar
         </Button>
       </div>
     </form>
