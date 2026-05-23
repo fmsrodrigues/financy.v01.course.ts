@@ -15,6 +15,10 @@ export class AuthService {
     })
     if (existingUser) throw new Error('Email already registered')
 
+    if (data.password.length < 8) {
+      throw new Error('Password must be at least 8 characters long')
+    }
+
     const password = await hashPassword(data.password)
 
     const user = await prismaClient.user.create({
