@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAuthStore } from "@/stores/auth"
 import { apolloClient } from "@/lib/graphql/apollo"
 import { LogOut, User, Mail } from "lucide-react"
@@ -62,11 +63,21 @@ export function Profile() {
       <Card className="w-full max-w-md border-gray-200">
         <CardContent className="space-y-6 p-8">
           <div className="flex flex-col items-center gap-2">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-lg font-semibold text-gray-700">
-              {initials}
-            </div>
-            <div className="text-lg font-semibold text-gray-900">{user?.name ?? "Conta"}</div>
-            <div className="text-sm text-gray-500">{user?.email ?? ""}</div>
+            {!user ? (
+              <>
+                <Skeleton className="h-16 w-16 rounded-full" />
+                <Skeleton className="h-6 w-32 mt-2" />
+                <Skeleton className="h-4 w-48 mt-1" />
+              </>
+            ) : (
+              <>
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-lg font-semibold text-gray-700">
+                  {initials}
+                </div>
+                <div className="text-lg font-semibold text-gray-900">{user?.name ?? "Conta"}</div>
+                <div className="text-sm text-gray-500">{user?.email ?? ""}</div>
+              </>
+            )}
           </div>
 
           <div className="h-px bg-gray-200" />
@@ -96,10 +107,11 @@ export function Profile() {
 
           <Button 
             className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold disabled:opacity-50" 
-            disabled={!hasChanges || loading}
+            disabled={!hasChanges}
+            loading={loading}
             onClick={handleSave}
           >
-            {loading ? "Salvando..." : "Salva alterações"}
+            Salvar alterações
           </Button>
           <Button variant="outline" className="w-full h-11 gap-2 bg-white text-black border-gray-200 hover:bg-gray-50 font-medium" onClick={handleLogout}>
             <LogOut className="h-4 w-4 text-red-base" />

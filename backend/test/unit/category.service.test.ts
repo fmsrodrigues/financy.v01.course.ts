@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../../src/prisma/prisma'
 import { CategoryService } from '../../src/services/category.service'
 import { resetDb } from '../helpers/db'
 import { hashPassword } from '../../src/utils/hash'

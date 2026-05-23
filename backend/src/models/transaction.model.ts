@@ -13,7 +13,7 @@ export class TransactionModel {
   type!: string
 
   @Field(() => String, { nullable: true })
-  description?: string
+  description!: string | null
 
   @Field(() => GraphQLISODateTime)
   date!: Date

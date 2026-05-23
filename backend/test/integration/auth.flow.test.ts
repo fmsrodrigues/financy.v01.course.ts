@@ -41,7 +41,7 @@ describe('Auth flow', () => {
     })
 
     expect(registerResult.errors).toBeUndefined()
-    const registerPayload = registerResult.data?.register
+    const registerPayload = registerResult.data?.register as any
     expect(registerPayload.token).toBeDefined()
     expect(registerPayload.refreshToken).toBeDefined()
 
@@ -65,7 +65,7 @@ describe('Auth flow', () => {
     })
 
     expect(loginResult.errors).toBeUndefined()
-    const loginPayload = loginResult.data?.login
+    const loginPayload = loginResult.data?.login as any
     expect(loginPayload.token).toBeDefined()
     expect(loginPayload.refreshToken).toBeDefined()
 
@@ -88,7 +88,7 @@ describe('Auth flow', () => {
     })
 
     expect(refreshResult.errors).toBeUndefined()
-    const refreshPayload = refreshResult.data?.refreshToken
+    const refreshPayload = refreshResult.data?.refreshToken as any
     expect(refreshPayload.refreshToken).toBeDefined()
     expect(refreshPayload.refreshToken).not.toEqual(loginPayload.refreshToken)
 
@@ -134,7 +134,7 @@ describe('Auth flow', () => {
       contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
     })
 
-    const firstRefresh = registerResult.data?.register?.refreshToken as string
+    const firstRefresh = (registerResult.data?.register as any)?.refreshToken as string
 
     const refreshResult = await graphql({
       schema,
@@ -149,7 +149,7 @@ describe('Auth flow', () => {
       contextValue: { userId: undefined, token: undefined, req: undefined, res: undefined },
     })
 
-    const rotatedRefresh = refreshResult.data?.refreshToken?.refreshToken as string
+    const rotatedRefresh = (refreshResult.data?.refreshToken as any)?.refreshToken as string
     expect(rotatedRefresh).toBeDefined()
     expect(rotatedRefresh).not.toEqual(firstRefresh)
 

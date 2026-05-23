@@ -132,7 +132,7 @@ export function Signup() {
               <p className="text-xs text-red-500">{form.formState.errors.password.message}</p>
             )}
           </div>
-          <Button className="w-full" type="submit" disabled={loading}>
+          <Button className="w-full" type="submit" loading={loading}>
             Cadastrar
           </Button>
           </form>

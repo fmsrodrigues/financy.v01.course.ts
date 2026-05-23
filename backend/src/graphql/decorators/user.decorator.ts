@@ -1,6 +1,7 @@
-import { createParamDecorator } from 'type-graphql'
-import { GraphqlContext } from '../context'
+import { createParameterDecorator } from 'type-graphql'
+import type { GraphqlContext } from '../context'
 
-export function CurrentUserId() {
-  return createParamDecorator<GraphqlContext>(({ context }) => context.userId)
+export function CurrentUser() {
+  return createParameterDecorator<GraphqlContext>(({ context }) => context.userId)
 }
+

@@ -118,7 +118,7 @@ export function Login() {
                 Recuperar senha
               </Link>
             </div>
-            <Button className="w-full" type="submit" disabled={loading}>
+            <Button className="w-full" type="submit" loading={loading}>
               Entrar
             </Button>
           </form>

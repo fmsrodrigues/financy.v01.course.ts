@@ -1,5 +1,6 @@
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../prisma/prisma'
 import { CreateCategoryInput, UpdateCategoryInput } from '../dtos/input/category.input'
+import { NotFoundError } from '../utils/errors'
 
 export class CategoryService {
   async list(userId: string) {
@@ -25,7 +26,7 @@ export class CategoryService {
     const category = await prismaClient.category.findFirst({
       where: { id, userId },
     })
-    if (!category) throw new Error('Category not found')
+    if (!category) throw new NotFoundError('Category not found')
 
     return prismaClient.category.update({
       where: { id },
@@ -42,7 +43,7 @@ export class CategoryService {
     const category = await prismaClient.category.findFirst({
       where: { id, userId },
     })
-    if (!category) throw new Error('Category not found')
+    if (!category) throw new NotFoundError('Category not found')
 
     await prismaClient.category.delete({
       where: { id },

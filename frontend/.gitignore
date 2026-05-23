@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated files
+*.js
+*.js.map
+*.d.ts
+*.d.ts.map
+*.tsbuildinfo

@@ -1,6 +1,7 @@
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../prisma/prisma'
 import { CreateTransactionInput, TransactionFilterInput, UpdateTransactionInput } from '../dtos/input/transaction.input'
 import { isTransactionType } from '../utils/transaction-type'
+import { NotFoundError, ValidationError } from '../utils/errors'
 
 export class TransactionService {
   private buildWhere(userId: string, filters?: TransactionFilterInput) {
@@ -8,8 +9,8 @@ export class TransactionService {
 
     if (filters?.search) {
       where.OR = [
-        { description: { contains: filters.search, mode: 'insensitive' } },
-        { category: { name: { contains: filters.search, mode: 'insensitive' } } },
+        { description: { contains: filters.search } },
+        { category: { name: { contains: filters.search } } },
       ]
     }
 
@@ -58,12 +59,12 @@ export class TransactionService {
   }
 
   async create(userId: string, data: CreateTransactionInput) {
-    if (!isTransactionType(data.type)) throw new Error('Invalid transaction type')
+    if (!isTransactionType(data.type)) throw new ValidationError('Invalid transaction type')
 
     const category = await prismaClient.category.findFirst({
       where: { id: data.categoryId, userId },
     })
-    if (!category) throw new Error('Category not found')
+    if (!category) throw new NotFoundError('Category not found')
 
     return prismaClient.transaction.create({
       data: {
@@ -82,17 +83,17 @@ export class TransactionService {
     const existing = await prismaClient.transaction.findFirst({
       where: { id, userId },
     })
-    if (!existing) throw new Error('Transaction not found')
+    if (!existing) throw new NotFoundError('Transaction not found')
 
     if (data.type && !isTransactionType(data.type)) {
-      throw new Error('Invalid transaction type')
+      throw new ValidationError('Invalid transaction type')
     }
 
     if (data.categoryId) {
       const category = await prismaClient.category.findFirst({
         where: { id: data.categoryId, userId },
       })
-      if (!category) throw new Error('Category not found')
+      if (!category) throw new NotFoundError('Category not found')
     }
 
     return prismaClient.transaction.update({
@@ -112,7 +113,7 @@ export class TransactionService {
     const existing = await prismaClient.transaction.findFirst({
       where: { id, userId },
     })
-    if (!existing) throw new Error('Transaction not found')
+    if (!existing) throw new NotFoundError('Transaction not found')
 
     await prismaClient.transaction.delete({
       where: { id },
