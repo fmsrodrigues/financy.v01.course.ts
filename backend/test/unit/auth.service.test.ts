@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll, afterAll } from 'vitest'
 import { AuthService } from '../../src/services/auth.service'
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../../src/prisma/prisma'
 import { hashPassword } from '../../src/utils/hash'
 import { signRefreshJwt } from '../../src/utils/jwt'
 import crypto from 'node:crypto'

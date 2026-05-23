@@ -6,7 +6,7 @@ import { CategoryResolver } from '../../src/resolvers/category.resolver'
 import { TransactionResolver } from '../../src/resolvers/transaction.resolver'
 import { resetDb } from '../helpers/db'
 import { signJwt } from '../../src/utils/jwt'
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../../src/prisma/prisma'
 import { GraphQLSchema } from 'graphql'
 
 describe('Category and Transaction flows', () => {

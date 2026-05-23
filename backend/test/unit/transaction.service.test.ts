@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { prismaClient } from '../../prisma/prisma'
+import { prismaClient } from '../../src/prisma/prisma'
 import { TransactionService } from '../../src/services/transaction.service'
 import { resetDb } from '../helpers/db'
 import { hashPassword } from '../../src/utils/hash'
@@ -44,7 +44,7 @@ describe('TransactionService', () => {
 
     const listed = await service.list(user.id)
     expect(listed.items).toHaveLength(1)
-    expect(listed.items[0].id).toBe(created.id)
+    expect(listed.items[0]!.id).toBe(created.id)
 
     const updated = await service.update(user.id, created.id, {
       amount: 30,

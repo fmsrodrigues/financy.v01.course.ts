@@ -1,4 +1,4 @@
-import { prismaClient } from './prisma'
+import { prismaClient } from '../src/prisma/prisma'
 import { hashPassword } from '../src/utils/hash'
 import { TRANSACTION_TYPES } from '../src/utils/transaction-type'
 
@@ -58,8 +58,10 @@ async function main() {
     let totalItems = 0
 
     for (let i = 0; i < categories.length; i++) {
-      const count = distribution[i]
+      const count = distribution[i] ?? 0
       const category = categories[i]
+
+      if (!category) continue
 
       for (let j = 0; j < count; j++) {
         const isIncome = category.name === 'Trabalho' || (category.name === 'Outros' && j % 3 === 0)
