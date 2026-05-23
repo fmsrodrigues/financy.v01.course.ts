@@ -12,7 +12,6 @@ import {
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TagPill, iconMap } from "@/components/TagPill"
-import { Skeleton } from "@/components/ui/skeleton"
 
 import { cn } from "@/lib/utils"
 import { TransactionModal } from "@/components/Modals/TransactionModal"
@@ -23,18 +22,15 @@ import { useCategories } from "@/hooks/useCategories"
 export function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   
-  const { categories: categoriesRaw, loading: categoriesLoading } = useCategories()
+  const { categories: categoriesRaw } = useCategories()
   const { 
     transactions, 
     createTransaction, 
-    isCreating,
-    loading: transactionsLoading
+    isCreating 
   } = useTransactions({ 
     page: 1, 
     pageSize: 1000 
   })
-
-  const isLoading = categoriesLoading || transactionsLoading
 
   const handleCreate = async (values: TransactionFormValues) => {
     const success = await createTransaction(values)
@@ -138,17 +134,13 @@ export function Dashboard() {
           <Card key={card.label} className="border-gray-200 rounded-[12px] overflow-clip">
             <CardContent className="flex items-center gap-4 p-6">
               <div className="flex h-12 w-12 items-center justify-center">
-                {isLoading ? (
-                  <Skeleton className="h-6 w-6 rounded-full" />
-                ) : (
-                  <card.icon className={cn("h-6 w-6", card.iconColor)} />
-                )}
+                <card.icon className={cn("h-6 w-6", card.iconColor)} />
               </div>
               <div>
                 <div className="text-[28px] font-bold text-gray-800 leading-tight">
-                  {isLoading ? <Skeleton className="h-8 w-32" /> : card.value}
+                  {card.value}
                 </div>
-                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500 mt-1">
+                <div className="text-[12px] font-medium uppercase tracking-[0.6px] text-gray-500">
                   {card.label}
                 </div>
               </div>
@@ -171,23 +163,7 @@ export function Dashboard() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-gray-100">
-              {isLoading && recentTransactions.length === 0 ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="flex items-center justify-between p-6">
-                    <div className="flex items-center gap-4">
-                      <Skeleton className="h-10 w-10 rounded-lg" />
-                      <div>
-                        <Skeleton className="h-4 w-32" />
-                        <Skeleton className="h-3 w-20 mt-2" />
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <Skeleton className="h-4 w-24 ml-auto" />
-                      <Skeleton className="h-5 w-20 rounded-full mt-2 ml-auto" />
-                    </div>
-                  </div>
-                ))
-              ) : recentTransactions.length === 0 ? (
+              {recentTransactions.length === 0 ? (
                 <div className="p-10 text-center text-gray-500">
                   Nenhuma transação recente
                 </div>

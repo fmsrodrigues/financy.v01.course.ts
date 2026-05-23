@@ -163,10 +163,10 @@ export function TransactionForm({ initialValues, onSubmit, categories, isLoading
         <div className="pt-2">
           <Button 
             type="submit"
-            loading={isLoading}
+            disabled={isLoading}
             className="w-full h-12 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold rounded-xl text-base" 
           >
-            Salvar
+            {isLoading ? "Salvando..." : "Salvar"}
           </Button>
         </div>
       </form>

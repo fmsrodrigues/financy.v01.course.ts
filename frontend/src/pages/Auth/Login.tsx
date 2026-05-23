@@ -70,8 +70,8 @@ export function Login() {
                 <p className="text-xs text-red-500">{form.formState.errors.password.message}</p>
               )}
             </div>
-            <Button type="submit" className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold" loading={isLoggingIn}>
-              Entrar
+            <Button type="submit" className="w-full h-11 bg-[#1f6f43] hover:bg-[#1f6f43]/90 text-white font-bold" disabled={isLoggingIn}>
+              {isLoggingIn ? "Entrando..." : "Entrar"}
             </Button>
           </form>
           
