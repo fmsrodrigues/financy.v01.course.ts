@@ -41,7 +41,7 @@ export function Dashboard() {
   })
   
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS }],
+    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }, { query: LIST_CATEGORIES }],
     awaitRefetchQueries: true,
   })
 

@@ -83,11 +83,19 @@ export function Transactions() {
   const { data: categoriesData } = useQuery(LIST_CATEGORIES)
   
   const [deleteTransaction] = useMutation(DELETE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } }],
+    refetchQueries: [
+      { query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } },
+      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
+      { query: LIST_CATEGORIES }
+    ],
     awaitRefetchQueries: true,
   })
   const [updateTransaction] = useMutation(UPDATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } }],
+    refetchQueries: [
+      { query: LIST_TRANSACTIONS, variables: { page, pageSize: PAGE_SIZE, filters } },
+      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
+      { query: LIST_CATEGORIES }
+    ],
     awaitRefetchQueries: true,
   })
 
@@ -114,7 +122,11 @@ export function Transactions() {
   })
 
   const [createTransaction] = useMutation(CREATE_TRANSACTION, {
-    refetchQueries: [{ query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: PAGE_SIZE, filters } }],
+    refetchQueries: [
+      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: PAGE_SIZE, filters } },
+      { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } },
+      { query: LIST_CATEGORIES }
+    ],
     awaitRefetchQueries: true,
   })
 

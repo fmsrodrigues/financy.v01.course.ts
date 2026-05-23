@@ -50,15 +50,15 @@ export function Categories() {
   })
   
   const [createCategory] = useMutation(CREATE_CATEGORY, {
-    refetchQueries: [{ query: LIST_CATEGORIES }],
+    refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
   const [deleteCategory] = useMutation(DELETE_CATEGORY, {
-    refetchQueries: [{ query: LIST_CATEGORIES }],
+    refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
   const [updateCategory] = useMutation(UPDATE_CATEGORY, {
-    refetchQueries: [{ query: LIST_CATEGORIES }],
+    refetchQueries: [{ query: LIST_CATEGORIES }, { query: LIST_TRANSACTIONS, variables: { page: 1, pageSize: 1000 } }],
     awaitRefetchQueries: true,
   })
 
